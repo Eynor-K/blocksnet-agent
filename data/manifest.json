@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-10-01T12:45:57+00:00",
+  "generated_at": "2026-10-01T13:23:19+00:00",
   "generator": "scripts/package_data.py",
   "scenarios": {
     "saint-petersburg": {
@@ -1023,14 +1023,14 @@
       "scenario_id": "korsakov",
       "description": "Корсаков (Сахалинская область): ~28 МБ (zip ~5 МБ). Финальная интермодальная модель города: 1951 квартал (ПЗЗ), 32 793 чел., OD-матрица доступности 1951×1951 (drive + PT + walk).",
       "archive": "korsakov-data.zip",
-      "size_bytes": 4896172,
-      "size_uncompressed_bytes": 29035592,
-      "sha256": "84926dfb234a3daf2e602a71370b228c0224adf14ec5d61a9d0b353c3ac826ca",
+      "size_bytes": 4896491,
+      "size_uncompressed_bytes": 29036449,
+      "sha256": "b9ce98ef725ef03e5f7ec5aca4ebc6883c97e4bb60212cc1c3a989dbbd622e20",
       "file_count": 4,
       "files": [
         {
           "path": "korsakov/README.md",
-          "size_bytes": 6701
+          "size_bytes": 7558
         },
         {
           "path": "korsakov/data/acc_mx.pickle",
@@ -1059,14 +1059,14 @@
       "scenario_id": "uray",
       "description": "Урай (ХМАО-Югра): ~3 МБ (zip ~1 МБ). Финальная интермодальная модель: 472 квартала, 19 102 чел., OD-матрица 472×472 (drive + walk; PT в Урае отсутствует в OSM).",
       "archive": "uray-data.zip",
-      "size_bytes": 877232,
-      "size_uncompressed_bytes": 2516824,
-      "sha256": "b77a4aea5970b3298b151b33a536a530b81d2dedcb33b2b7fc57f8bb0a7d3565",
+      "size_bytes": 877549,
+      "size_uncompressed_bytes": 2517679,
+      "sha256": "d254350b3c41ddeba80896d2ed6b65911064e7f8471a33d4b94ad749ab7422b2",
       "file_count": 4,
       "files": [
         {
           "path": "uray/README.md",
-          "size_bytes": 7151
+          "size_bytes": 8006
         },
         {
           "path": "uray/data/acc_mx.pickle",
