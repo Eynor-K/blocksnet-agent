@@ -22,9 +22,17 @@ data/
 │   ├── README.md                    ← описание сценария (в архиве)
 │   └── data/                        ← исходные файлы + рантайм-артефакты (~140 МБ)
 │
-└── yuzhno-sakhalinsk/               ← сценарий «Южно-Сахалинск»
+├── yuzhno-sakhalinsk/               ← сценарий «Южно-Сахалинск»
+│   ├── README.md                    ← описание сценария (в архиве)
+│   └── data/                        ← исходные файлы (~3.8 МБ)
+│
+├── gatchina/                        ← сценарий «Гатчина»
+│   ├── README.md                    ← описание сценария (в архиве)
+│   └── data/                        ← исходные файлы (~9.5 МБ)
+│
+└── moscow/                          ← сценарий «Москва»
     ├── README.md                    ← описание сценария (в архиве)
-    └── data/                        ← исходные файлы (~3.8 МБ)
+    └── data/                        ← ~4.1 ГБ; в архив идёт только runtime-набор (~1.3 ГБ)
 ```
 
 ## Сценарии
@@ -34,6 +42,8 @@ data/
 | `saint-petersburg` | 494 МБ | ✅ | ⚠️ требует подготовки | [README](saint-petersburg/README.md) |
 | `vasilievsky-island` | 140 МБ | ❌ нет `acc_mx.pickle` | ✅ готов | [README](vasilievsky-island/README.md) |
 | `yuzhno-sakhalinsk` | ~27 МБ | ✅ | ❌ | [README](yuzhno-sakhalinsk/README.md) |
+| `gatchina` | ~9.5 МБ | ⚠️ drive-матрица | ❌ | [README](gatchina/README.md) |
+| `moscow` | ~0.81 ГБ (архив) | ⚠️ 40 нормируемых сервисов; нет school | ❌ | [README](moscow/README.md) |
 
 ## Где живут данные в репозитории vs. в Releases
 
