@@ -86,34 +86,65 @@ SCENARIOS: list[ScenarioSpec] = [
     ScenarioSpec(
         scenario_id="yuzhno-sakhalinsk",
         description=(
-            "Южно-Сахалинск: ~27 МБ. Полный provision-набор: "
-            "blocks_with_services.gpkg (903 блока, 60+ сервисов) + acc_mx.pickle готовы. "
-            "road_congestion inputs отсутствуют."
+            "Южно-Сахалинск (Сахалинская область): ~28 МБ (zip ~5 МБ). Финальная интермодальная модель города: 1529 кварталов (мастер-план + ПЗЗ), 186 684 чел., OD-матрица доступности 1529×1529 (drive + PT + walk). "
+            "Структура raw/build/model/{data,outputs} по образцу ekaterinburg/gatchina."
         ),
         source_globs=[
-            "yuzhno-sakhalinsk/data/**",
+            "yuzhno-sakhalinsk/README.md",
+            "yuzhno-sakhalinsk/raw/README.md",
+            "yuzhno-sakhalinsk/build/**",
+            "yuzhno-sakhalinsk/model/README.md",
+            "yuzhno-sakhalinsk/model/data/**",
         ],
         notes=[
-                    "compute_road_congestion НЕ готов (нет graph_drive/b2n/n2n).",
-                    "blocks_with_services.gpkg = переименованный blocks.gpkg (содержит всё для provision).",
-                    "Для road_congestion: scripts/prepare_road_congestion_inputs.py (адаптировать путь).",
-                ],
+            "Главный артефакт — model/data/acc_mx.pickle (1529×1529 Sparse[float32, inf]): "
+            "время в пути по графу drive+PT+walk, median 64.5 мин, max 401.6 мин, 19.3% пар недостижимы.",
+            "model/data/blocks_with_services.gpkg: 1529 кварталов (ПЗЗ+мастер-план, 1541 исходных минус 12 пустых MultiPolygon-обёрток), 109 колонок "
+            "(block_id, land_use, population, site_area, MP, residential/business/.../agriculture, share, "
+            "44 count_*, 43 capacity_*, building aggregates).",
+            "build/blocks.gpkg (sha256 3bc055cf…) — обновлённая геометрия 1541 блока, "
+            "включая 13 МП-зон (СТК Горный воздух, АЭРО Сити, Северная долина, Реновация северной ПРОМ зоны, …).",
+            "build/landuse.geojson: 832 полигона ПЗЗ (Ж1/Ж1С/Ж2/Ж3, ОД1*, ИТ1/ИТ2, Р1-Р4, СН1-СН4, СХ1/СХ2/С3, М1/М2, П/ОП).",
+            "model/data/land_use_rules.json: маппинг ПЗЗ → LandUse (для воспроизводства).",
+            "build/ содержит сырьё и промежуточные слои (boundary/landuse/buildings/roads/services/*.geojson + graph_*.urbangraph).",
+            "raw/ пуст — сырьё уже обработано вручную до добавления в репозиторий.",
+            "12 пустых MultiPolygon-блоков (block_id 275, 338, 346, 436-440, 452, 484-486) исключены из модели — "
+            "артефакт исходной геометрии мастер-плана, не имеют ни площади, ни centroid.",
+            "load_blocks / load_accessibility_matrix / compute_service_provision / compute_scenario_provision / "
+            "recommend_blocks_for_services работают. compute_road_congestion НЕ работает "
+            "(нет graph_drive.graphml, есть только graph_drive.urbangraph в build/).",
+            "Воспроизводимость: scripts/build_yuzhno_sakhalinsk_blocks_with_services.py + "
+            "scripts/build_yuzhno_sakhalinsk_full_intermodal_matrix.py (iduedu==2.2.0, Overpass mirror overpass.kumi.systems).",
+            "Запуск: DATA_DIR=data/yuzhno-sakhalinsk/model/data OUTPUT_DIR=data/yuzhno-sakhalinsk/model/outputs python -m blocksnet_agent.",
+        ],
     ),
     ScenarioSpec(
         scenario_id="gatchina",
         description=(
-            "Гатчина: ~9.5 МБ. Полный provision-набор: blocks_with_services.gpkg "
-            "(351 квартал, 46 сервисов capacity_*+count_*) + acc_mx.pickle (351x351, float16). "
-            "road_congestion inputs отсутствуют."
+            "Гатчина (Ленинградская область): ~3 МБ (zip ~4.9 МБ). Финальная интермодальная модель: 351 квартал, "
+            "OD-матрица доступности 351×351 (PT + walk + drive). "
+            "Структура raw/build/model/{data,outputs} по образцу ekaterinburg."
         ),
         source_globs=[
-            "gatchina/data/**",
+            "gatchina/README.md",
+            "gatchina/raw/README.md",
+            "gatchina/build/**",
+            "gatchina/model/README.md",
+            "gatchina/model/data/**",
         ],
         notes=[
-            "acc_mx.pickle — копия acc_mx_drive.pickle: времена по DRIVE-графу (не walk); "
-            "provision считается по drive-временам.",
-            "compute_road_congestion НЕ готов (нет graph_drive/b2n/n2n).",
-            "Для road_congestion: MCP-tool prepare_road_congestion_inputs (Overpass через blocksnet.relations.get_accessibility_graph).",
+            "Главный артефакт — model/data/acc_mx.pickle (351×351 Sparse[float32, inf]): "
+            "время в пути по графу drive+PT+walk, median 30.2 мин, max 72.3 мин, 35.5% пар недостижимы.",
+            "model/data/blocks_with_services.gpkg: 351 квартал (ФГИС ТП функциональные зоны через spatial join), "
+            "содержит колонку block_id (int64, 0..350), совпадающую с индексом acc_mx.pickle, "
+            "46 сервисов capacity_*+count_*.",
+            "model/data/land_use_rules.json: маппинг ФГИС ТП → LandUse (для воспроизводства).",
+            "build/ содержит сырьё и промежуточные слои (boundary/landuse/buildings/roads/services/*.gpkg + graph_*.urbangraph).",
+            "raw/ пуст — сырьё уже обработано вручную до добавления в репозиторий.",
+            "load_blocks / load_accessibility_matrix / compute_service_provision / compute_scenario_provision / "
+            "recommend_blocks_for_services работают. compute_road_congestion НЕ работает (нет graph_drive.graphml).",
+            "Воспроизводимость: scripts/build_gatchina_full_intermodal_matrix.py (iduedu==2.2.0).",
+            "Запуск: DATA_DIR=data/gatchina/model/data OUTPUT_DIR=data/gatchina/model/outputs python -m blocksnet_agent.",
         ],
     ),
     ScenarioSpec(

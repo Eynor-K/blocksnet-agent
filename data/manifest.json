@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-10-01T13:23:19+00:00",
+  "generated_at": "2026-10-07T09:07:53+00:00",
   "generator": "scripts/package_data.py",
   "scenarios": {
     "saint-petersburg": {
@@ -293,497 +293,576 @@
     },
     "yuzhno-sakhalinsk": {
       "scenario_id": "yuzhno-sakhalinsk",
-      "description": "Южно-Сахалинск: ~27 МБ. Полный provision-набор: blocks_with_services.gpkg (903 блока, 60+ сервисов) + acc_mx.pickle готовы. road_congestion inputs отсутствуют.",
+      "description": "Южно-Сахалинск (Сахалинская область): ~28 МБ (zip ~5 МБ). Финальная интермодальная модель города: 1529 кварталов (мастер-план + ПЗЗ), 186 684 чел., OD-матрица доступности 1529×1529 (drive + PT + walk). Структура raw/build/model/{data,outputs} по образцу ekaterinburg/gatchina.",
       "archive": "yuzhno-sakhalinsk-data.zip",
-      "size_bytes": 7399098,
-      "size_uncompressed_bytes": 27952707,
-      "sha256": "07ac6c3a53dbc4ba4d579310b039c29c4a9e9130452074c490f0e2b289fa8304",
-      "file_count": 54,
+      "size_bytes": 18796623,
+      "size_uncompressed_bytes": 49917680,
+      "sha256": "9f4d2d550a7b32da89ddca426b9057ab5d55234030eef1ac4349087902c55eaa",
+      "file_count": 63,
       "files": [
         {
           "path": "yuzhno-sakhalinsk/README.md",
-          "size_bytes": 3999
+          "size_bytes": 6976
         },
         {
-          "path": "yuzhno-sakhalinsk/data/acc_mx.pickle",
-          "size_bytes": 1631390
+          "path": "yuzhno-sakhalinsk/build/README.md",
+          "size_bytes": 4264
         },
         {
-          "path": "yuzhno-sakhalinsk/data/archetypes.csv",
-          "size_bytes": 11434
+          "path": "yuzhno-sakhalinsk/build/blocks.gpkg",
+          "size_bytes": 1351680
         },
         {
-          "path": "yuzhno-sakhalinsk/data/blocks_with_services.gpkg",
-          "size_bytes": 1605632
-        },
-        {
-          "path": "yuzhno-sakhalinsk/data/boundaries.gpkg",
+          "path": "yuzhno-sakhalinsk/build/boundaries.gpkg",
           "size_bytes": 110592
         },
         {
-          "path": "yuzhno-sakhalinsk/data/buildings.gpkg",
+          "path": "yuzhno-sakhalinsk/build/buildings.gpkg",
           "size_bytes": 7557120
         },
         {
-          "path": "yuzhno-sakhalinsk/data/functional_zones.geojson",
+          "path": "yuzhno-sakhalinsk/build/graph_drive.urbangraph",
+          "size_bytes": 342529
+        },
+        {
+          "path": "yuzhno-sakhalinsk/build/graph_full_intermodal.urbangraph",
+          "size_bytes": 3418842
+        },
+        {
+          "path": "yuzhno-sakhalinsk/build/graph_intermodal.urbangraph",
+          "size_bytes": 3135914
+        },
+        {
+          "path": "yuzhno-sakhalinsk/build/landuse.geojson",
           "size_bytes": 3052915
         },
         {
-          "path": "yuzhno-sakhalinsk/data/railways.geojson",
+          "path": "yuzhno-sakhalinsk/build/railways.geojson",
           "size_bytes": 175645
         },
         {
-          "path": "yuzhno-sakhalinsk/data/roads.geojson",
+          "path": "yuzhno-sakhalinsk/build/roads.geojson",
           "size_bytes": 11829152
         },
         {
-          "path": "yuzhno-sakhalinsk/data/service_type.json",
-          "size_bytes": 73345
-        },
-        {
-          "path": "yuzhno-sakhalinsk/data/services/bakery.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/bakery.geojson",
           "size_bytes": 3258
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/bank.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/bank.geojson",
           "size_bytes": 6616
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/bar.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/bar.geojson",
           "size_bytes": 1274
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/beauty.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/beauty.geojson",
           "size_bytes": 2584
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/bus_stop.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/bus_stop.geojson",
           "size_bytes": 134717
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/cafe.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/cafe.geojson",
           "size_bytes": 16059
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/cinema.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/cinema.geojson",
           "size_bytes": 785
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/clothes.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/clothes.geojson",
           "size_bytes": 12365
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/college.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/college.geojson",
           "size_bytes": 3026
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/convenience.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/convenience.geojson",
           "size_bytes": 60674
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/dentist.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/dentist.geojson",
           "size_bytes": 2078
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/electronic.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/electronic.geojson",
           "size_bytes": 4339
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/emergency.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/emergency.geojson",
           "size_bytes": 416
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/extra_education.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/extra_education.geojson",
           "size_bytes": 18891
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/fire_station.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/fire_station.geojson",
           "size_bytes": 2383
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/hairdresser.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/hairdresser.geojson",
           "size_bytes": 3872
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/historic.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/historic.geojson",
           "size_bytes": 16676
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/hospital.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/hospital.geojson",
           "size_bytes": 2419
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/hostel.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/hostel.geojson",
           "size_bytes": 4440
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/hotel.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/hotel.geojson",
           "size_bytes": 13582
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/kindergarten.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/kindergarten.geojson",
           "size_bytes": 12081
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/lawyer.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/lawyer.geojson",
           "size_bytes": 15576
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/library.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/library.geojson",
           "size_bytes": 3522
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/mall.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/mall.geojson",
           "size_bytes": 2870
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/mfz.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/mfz.geojson",
           "size_bytes": 1179
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/museum.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/museum.geojson",
           "size_bytes": 2567
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/park.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/park.geojson",
           "size_bytes": 37840
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/pharmacy.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/pharmacy.geojson",
           "size_bytes": 20847
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/pitch.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/pitch.geojson",
           "size_bytes": 35085
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/playground.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/playground.geojson",
           "size_bytes": 54058
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/police.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/police.geojson",
           "size_bytes": 6075
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/post_office.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/post_office.geojson",
           "size_bytes": 4904
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/recruitment.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/recruitment.geojson",
           "size_bytes": 403
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/register_office.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/register_office.geojson",
           "size_bytes": 532
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/religion.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/religion.geojson",
           "size_bytes": 2884
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/restaurant.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/restaurant.geojson",
           "size_bytes": 7919
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/school.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/school.geojson",
           "size_bytes": 7155
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/shop_sport.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/shop_sport.geojson",
           "size_bytes": 1750
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/stadium.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/stadium.geojson",
           "size_bytes": 978
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/swimming_pool.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/swimming_pool.geojson",
           "size_bytes": 1601
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/train_building.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/train_building.geojson",
           "size_bytes": 1102
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/train_station.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/train_station.geojson",
           "size_bytes": 3495
         },
         {
-          "path": "yuzhno-sakhalinsk/data/services/university.geojson",
+          "path": "yuzhno-sakhalinsk/build/services/university.geojson",
           "size_bytes": 2731
         },
         {
-          "path": "yuzhno-sakhalinsk/data/water.geojson",
+          "path": "yuzhno-sakhalinsk/build/water.geojson",
           "size_bytes": 1363875
+        },
+        {
+          "path": "yuzhno-sakhalinsk/model/README.md",
+          "size_bytes": 3128
+        },
+        {
+          "path": "yuzhno-sakhalinsk/model/data/README.md",
+          "size_bytes": 4761
+        },
+        {
+          "path": "yuzhno-sakhalinsk/model/data/acc_mx.pickle",
+          "size_bytes": 15270379
+        },
+        {
+          "path": "yuzhno-sakhalinsk/model/data/archetypes.csv",
+          "size_bytes": 11434
+        },
+        {
+          "path": "yuzhno-sakhalinsk/model/data/blocks_with_services.gpkg",
+          "size_bytes": 1662976
+        },
+        {
+          "path": "yuzhno-sakhalinsk/model/data/land_use_rules.json",
+          "size_bytes": 1335
+        },
+        {
+          "path": "yuzhno-sakhalinsk/model/data/service_type.json",
+          "size_bytes": 73345
+        },
+        {
+          "path": "yuzhno-sakhalinsk/raw/README.md",
+          "size_bytes": 3210
         }
       ],
       "notes": [
-        "compute_road_congestion НЕ готов (нет graph_drive/b2n/n2n).",
-        "blocks_with_services.gpkg = переименованный blocks.gpkg (содержит всё для provision).",
-        "Для road_congestion: scripts/prepare_road_congestion_inputs.py (адаптировать путь)."
-      ],
-      "release_url": "https://github.com/Eynor-K/blocksnet-agent/releases/download/v2026-data-yuzhno-sakhalinsk/yuzhno-sakhalinsk-data.zip"
+        "Главный артефакт — model/data/acc_mx.pickle (1529×1529 Sparse[float32, inf]): время в пути по графу drive+PT+walk, median 64.5 мин, max 401.6 мин, 19.3% пар недостижимы.",
+        "model/data/blocks_with_services.gpkg: 1529 кварталов (ПЗЗ+мастер-план, 1541 исходных минус 12 пустых MultiPolygon-обёрток), 109 колонок (block_id, land_use, population, site_area, MP, residential/business/.../agriculture, share, 44 count_*, 43 capacity_*, building aggregates).",
+        "build/blocks.gpkg (sha256 3bc055cf…) — обновлённая геометрия 1541 блока, включая 13 МП-зон (СТК Горный воздух, АЭРО Сити, Северная долина, Реновация северной ПРОМ зоны, …).",
+        "build/landuse.geojson: 832 полигона ПЗЗ (Ж1/Ж1С/Ж2/Ж3, ОД1*, ИТ1/ИТ2, Р1-Р4, СН1-СН4, СХ1/СХ2/С3, М1/М2, П/ОП).",
+        "model/data/land_use_rules.json: маппинг ПЗЗ → LandUse (для воспроизводства).",
+        "build/ содержит сырьё и промежуточные слои (boundary/landuse/buildings/roads/services/*.geojson + graph_*.urbangraph).",
+        "raw/ пуст — сырьё уже обработано вручную до добавления в репозиторий.",
+        "12 пустых MultiPolygon-блоков (block_id 275, 338, 346, 436-440, 452, 484-486) исключены из модели — артефакт исходной геометрии мастер-плана, не имеют ни площади, ни centroid.",
+        "load_blocks / load_accessibility_matrix / compute_service_provision / compute_scenario_provision / recommend_blocks_for_services работают. compute_road_congestion НЕ работает (нет graph_drive.graphml, есть только graph_drive.urbangraph в build/).",
+        "Воспроизводимость: scripts/build_yuzhno_sakhalinsk_blocks_with_services.py + scripts/build_yuzhno_sakhalinsk_full_intermodal_matrix.py (iduedu==2.2.0, Overpass mirror overpass.kumi.systems).",
+        "Запуск: DATA_DIR=data/yuzhno-sakhalinsk/model/data OUTPUT_DIR=data/yuzhno-sakhalinsk/model/outputs python -m blocksnet_agent."
+      ]
     },
     "gatchina": {
       "scenario_id": "gatchina",
-      "description": "Гатчина: ~9.5 МБ. Полный provision-набор: blocks_with_services.gpkg (351 квартал, 46 сервисов capacity_*+count_*) + acc_mx.pickle (351x351, float16). road_congestion inputs отсутствуют.",
+      "description": "Гатчина (Ленинградская область): ~3 МБ (zip ~4.9 МБ). Финальная интермодальная модель: 351 квартал, OD-матрица доступности 351×351 (PT + walk + drive). Структура raw/build/model/{data,outputs} по образцу ekaterinburg.",
       "archive": "gatchina-data.zip",
-      "size_bytes": 3004192,
-      "size_uncompressed_bytes": 10122902,
-      "sha256": "614c34862cadf18e0f7c548cc7437e5bd33bf3cda18e8cb70ef6205dafc0680a",
-      "file_count": 61,
+      "size_bytes": 4731607,
+      "size_uncompressed_bytes": 13396396,
+      "sha256": "98c0e14641741e0533c5d2a1623860811ddba6d95bba4537f133ac95b2200c7b",
+      "file_count": 69,
       "files": [
         {
           "path": "gatchina/README.md",
-          "size_bytes": 3687
+          "size_bytes": 6062
         },
         {
-          "path": "gatchina/data/acc_mx.pickle",
-          "size_bytes": 246974
+          "path": "gatchina/build/README.md",
+          "size_bytes": 3912
         },
         {
-          "path": "gatchina/data/acc_mx_drive.pickle",
-          "size_bytes": 246974
+          "path": "gatchina/build/boundary.gpkg",
+          "size_bytes": 102400
         },
         {
-          "path": "gatchina/data/blocks_with_services.gpkg",
-          "size_bytes": 413696
+          "path": "gatchina/build/buildings.gpkg",
+          "size_bytes": 2248704
         },
         {
-          "path": "gatchina/data/boundaries.geojson",
-          "size_bytes": 8748
+          "path": "gatchina/build/graph_drive.urbangraph",
+          "size_bytes": 114824
         },
         {
-          "path": "gatchina/data/buildings.geojson",
-          "size_bytes": 5098629
+          "path": "gatchina/build/graph_full_intermodal.urbangraph",
+          "size_bytes": 1071963
         },
         {
-          "path": "gatchina/data/functional_zones.geojson",
-          "size_bytes": 1653463
+          "path": "gatchina/build/graph_intermodal.urbangraph",
+          "size_bytes": 986236
         },
         {
-          "path": "gatchina/data/roads.gpkg",
+          "path": "gatchina/build/landuse.gpkg",
+          "size_bytes": 688128
+        },
+        {
+          "path": "gatchina/build/roads.gpkg",
           "size_bytes": 1703936
         },
         {
-          "path": "gatchina/data/service_type.json",
+          "path": "gatchina/build/scripts/README.md",
+          "size_bytes": 1217
+        },
+        {
+          "path": "gatchina/build/services/bank.gpkg",
+          "size_bytes": 106496
+        },
+        {
+          "path": "gatchina/build/services/bar.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/beauty.gpkg",
+          "size_bytes": 114688
+        },
+        {
+          "path": "gatchina/build/services/bus_station.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/bus_stop.gpkg",
+          "size_bytes": 139264
+        },
+        {
+          "path": "gatchina/build/services/cafe.gpkg",
+          "size_bytes": 106496
+        },
+        {
+          "path": "gatchina/build/services/camp.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/cinema.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/clothes.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/college.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/convenience.gpkg",
+          "size_bytes": 118784
+        },
+        {
+          "path": "gatchina/build/services/dentist.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/electronic.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/emergency.gpkg",
+          "size_bytes": 110592
+        },
+        {
+          "path": "gatchina/build/services/extra_education.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/fire_station.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/hairdresser.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/historic.gpkg",
+          "size_bytes": 106496
+        },
+        {
+          "path": "gatchina/build/services/hospital.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/hostel.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/hotel.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/houseware.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/kindergarten.gpkg",
+          "size_bytes": 106496
+        },
+        {
+          "path": "gatchina/build/services/lawyer.gpkg",
+          "size_bytes": 106496
+        },
+        {
+          "path": "gatchina/build/services/library.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/mall.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/marketplace.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/mfz.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/museum.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/park.gpkg",
+          "size_bytes": 110592
+        },
+        {
+          "path": "gatchina/build/services/pharmacy.gpkg",
+          "size_bytes": 110592
+        },
+        {
+          "path": "gatchina/build/services/pitch.gpkg",
+          "size_bytes": 106496
+        },
+        {
+          "path": "gatchina/build/services/playground.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/police.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/polyclinic.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/post_office.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/recruitment.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/register_office.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/religion.gpkg",
+          "size_bytes": 114688
+        },
+        {
+          "path": "gatchina/build/services/restaurant.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/roddom.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/school.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/shop_sport.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/sport_centre.gpkg",
+          "size_bytes": 106496
+        },
+        {
+          "path": "gatchina/build/services/stadium.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/swimming_pool.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/theatre.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/train_building.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/train_station.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/trauma.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/university.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/build/services/women_clinic.gpkg",
+          "size_bytes": 98304
+        },
+        {
+          "path": "gatchina/model/README.md",
+          "size_bytes": 3076
+        },
+        {
+          "path": "gatchina/model/data/README.md",
+          "size_bytes": 5176
+        },
+        {
+          "path": "gatchina/model/data/acc_mx.pickle",
+          "size_bytes": 674327
+        },
+        {
+          "path": "gatchina/model/data/blocks_with_services.gpkg",
+          "size_bytes": 413696
+        },
+        {
+          "path": "gatchina/model/data/land_use_rules.json",
+          "size_bytes": 1074
+        },
+        {
+          "path": "gatchina/model/data/service_type.json",
           "size_bytes": 68719
         },
         {
-          "path": "gatchina/data/services/bank.geojson",
-          "size_bytes": 28441
-        },
-        {
-          "path": "gatchina/data/services/bar.geojson",
-          "size_bytes": 7083
-        },
-        {
-          "path": "gatchina/data/services/beauty.geojson",
-          "size_bytes": 65650
-        },
-        {
-          "path": "gatchina/data/services/bus_station.geojson",
-          "size_bytes": 558
-        },
-        {
-          "path": "gatchina/data/services/bus_stop.geojson",
-          "size_bytes": 73960
-        },
-        {
-          "path": "gatchina/data/services/cafe.geojson",
-          "size_bytes": 21911
-        },
-        {
-          "path": "gatchina/data/services/camp.geojson",
-          "size_bytes": 1705
-        },
-        {
-          "path": "gatchina/data/services/cinema.geojson",
-          "size_bytes": 2983
-        },
-        {
-          "path": "gatchina/data/services/clothes.geojson",
-          "size_bytes": 8073
-        },
-        {
-          "path": "gatchina/data/services/college.geojson",
-          "size_bytes": 997
-        },
-        {
-          "path": "gatchina/data/services/convenience.geojson",
-          "size_bytes": 37057
-        },
-        {
-          "path": "gatchina/data/services/dentist.geojson",
-          "size_bytes": 10480
-        },
-        {
-          "path": "gatchina/data/services/electronic.geojson",
-          "size_bytes": 3177
-        },
-        {
-          "path": "gatchina/data/services/emergency.geojson",
-          "size_bytes": 22466
-        },
-        {
-          "path": "gatchina/data/services/extra_education.geojson",
-          "size_bytes": 10056
-        },
-        {
-          "path": "gatchina/data/services/fire_station.geojson",
-          "size_bytes": 2084
-        },
-        {
-          "path": "gatchina/data/services/hairdresser.geojson",
-          "size_bytes": 9478
-        },
-        {
-          "path": "gatchina/data/services/historic.geojson",
-          "size_bytes": 25610
-        },
-        {
-          "path": "gatchina/data/services/hospital.geojson",
-          "size_bytes": 1785
-        },
-        {
-          "path": "gatchina/data/services/hostel.geojson",
-          "size_bytes": 1224
-        },
-        {
-          "path": "gatchina/data/services/hotel.geojson",
-          "size_bytes": 5808
-        },
-        {
-          "path": "gatchina/data/services/houseware.geojson",
-          "size_bytes": 12835
-        },
-        {
-          "path": "gatchina/data/services/kindergarten.geojson",
-          "size_bytes": 29348
-        },
-        {
-          "path": "gatchina/data/services/lawyer.geojson",
-          "size_bytes": 18783
-        },
-        {
-          "path": "gatchina/data/services/library.geojson",
-          "size_bytes": 2894
-        },
-        {
-          "path": "gatchina/data/services/mall.geojson",
-          "size_bytes": 8225
-        },
-        {
-          "path": "gatchina/data/services/marketplace.geojson",
-          "size_bytes": 1446
-        },
-        {
-          "path": "gatchina/data/services/mfz.geojson",
-          "size_bytes": 4236
-        },
-        {
-          "path": "gatchina/data/services/museum.geojson",
-          "size_bytes": 6892
-        },
-        {
-          "path": "gatchina/data/services/park.geojson",
-          "size_bytes": 50451
-        },
-        {
-          "path": "gatchina/data/services/pharmacy.geojson",
-          "size_bytes": 58436
-        },
-        {
-          "path": "gatchina/data/services/pitch.geojson",
-          "size_bytes": 30462
-        },
-        {
-          "path": "gatchina/data/services/playground.geojson",
-          "size_bytes": 17948
-        },
-        {
-          "path": "gatchina/data/services/police.geojson",
-          "size_bytes": 3598
-        },
-        {
-          "path": "gatchina/data/services/polyclinic.geojson",
-          "size_bytes": 4496
-        },
-        {
-          "path": "gatchina/data/services/post_office.geojson",
-          "size_bytes": 6979
-        },
-        {
-          "path": "gatchina/data/services/recruitment.geojson",
-          "size_bytes": 915
-        },
-        {
-          "path": "gatchina/data/services/register_office.geojson",
-          "size_bytes": 339
-        },
-        {
-          "path": "gatchina/data/services/religion.geojson",
-          "size_bytes": 24266
-        },
-        {
-          "path": "gatchina/data/services/restaurant.geojson",
-          "size_bytes": 5366
-        },
-        {
-          "path": "gatchina/data/services/roddom.geojson",
-          "size_bytes": 487
-        },
-        {
-          "path": "gatchina/data/services/school.geojson",
-          "size_bytes": 13246
-        },
-        {
-          "path": "gatchina/data/services/shop_sport.geojson",
-          "size_bytes": 3759
-        },
-        {
-          "path": "gatchina/data/services/sport_centre.geojson",
-          "size_bytes": 17399
-        },
-        {
-          "path": "gatchina/data/services/stadium.geojson",
-          "size_bytes": 1005
-        },
-        {
-          "path": "gatchina/data/services/swimming_pool.geojson",
-          "size_bytes": 2216
-        },
-        {
-          "path": "gatchina/data/services/theatre.geojson",
-          "size_bytes": 2390
-        },
-        {
-          "path": "gatchina/data/services/train_building.geojson",
-          "size_bytes": 889
-        },
-        {
-          "path": "gatchina/data/services/train_station.geojson",
-          "size_bytes": 2622
-        },
-        {
-          "path": "gatchina/data/services/trauma.geojson",
-          "size_bytes": 545
-        },
-        {
-          "path": "gatchina/data/services/university.geojson",
-          "size_bytes": 4496
-        },
-        {
-          "path": "gatchina/data/services/women_clinic.geojson",
-          "size_bytes": 521
+          "path": "gatchina/raw/README.md",
+          "size_bytes": 2722
         }
       ],
       "notes": [
-        "acc_mx.pickle — копия acc_mx_drive.pickle: времена по DRIVE-графу (не walk); provision считается по drive-временам.",
-        "compute_road_congestion НЕ готов (нет graph_drive/b2n/n2n).",
-        "Для road_congestion: MCP-tool prepare_road_congestion_inputs (Overpass через blocksnet.relations.get_accessibility_graph)."
-      ],
-      "release_url": "https://github.com/Eynor-K/blocksnet-agent/releases/download/v2026-data-gatchina/gatchina-data.zip"
+        "Главный артефакт — model/data/acc_mx.pickle (351×351 Sparse[float32, inf]): время в пути по графу drive+PT+walk, median 30.2 мин, max 72.3 мин, 35.5% пар недостижимы.",
+        "model/data/blocks_with_services.gpkg: 351 квартал (ФГИС ТП функциональные зоны через spatial join), содержит колонку block_id (int64, 0..350), совпадающую с индексом acc_mx.pickle, 46 сервисов capacity_*+count_*.",
+        "model/data/land_use_rules.json: маппинг ФГИС ТП → LandUse (для воспроизводства).",
+        "build/ содержит сырьё и промежуточные слои (boundary/landuse/buildings/roads/services/*.gpkg + graph_*.urbangraph).",
+        "raw/ пуст — сырьё уже обработано вручную до добавления в репозиторий.",
+        "compute_road_congestion НЕ работает (нет graph_drive.graphml).",
+        "Воспроизводимость: scripts/build_gatchina_full_intermodal_matrix.py (iduedu==2.2.0).",
+        "Запуск: DATA_DIR=data/gatchina/model/data OUTPUT_DIR=data/gatchina/model/outputs python -m blocksnet_agent."
+      ]
     },
     "moscow": {
       "scenario_id": "moscow",
