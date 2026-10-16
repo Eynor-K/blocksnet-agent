@@ -1,40 +1,28 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-10-07T09:07:53+00:00",
+  "generated_at": "2026-10-16T10:01:22+00:00",
   "generator": "scripts/package_data.py",
   "scenarios": {
     "saint-petersburg": {
       "scenario_id": "saint-petersburg",
-      "description": "Санкт-Петербург: ~494 МБ. Полный набор для provision + scenario. acc_mx.pickle и blocks_with_services.gpkg готовы.",
+      "description": "Санкт-Петербург: ~494 МБ. Интермодальная модель: acc_mx.pickle и blocks_with_services.gpkg готовы.",
       "archive": "saint-petersburg-data.zip",
-      "size_bytes": 346876932,
-      "size_uncompressed_bytes": 517232282,
-      "sha256": "868ac90efcd6c1c6f647e4b4b957c695d2723d306fa9f9515665ae35995712b7",
-      "file_count": 68,
+      "size_bytes": 314311067,
+      "size_uncompressed_bytes": 361785396,
+      "sha256": "9eba7b768fbc286c31b1cd4241a0e46a59ae529195b335e01592d4078a019dfb",
+      "file_count": 5,
       "files": [
         {
           "path": "saint-petersburg/README.md",
-          "size_bytes": 3165
+          "size_bytes": 3176
         },
         {
           "path": "saint-petersburg/data/acc_mx.pickle",
           "size_bytes": 351038242
         },
         {
-          "path": "saint-petersburg/data/blocks.geojson",
-          "size_bytes": 13548605
-        },
-        {
           "path": "saint-petersburg/data/blocks_with_services.gpkg",
           "size_bytes": 10674176
-        },
-        {
-          "path": "saint-petersburg/data/buildings.geojson",
-          "size_bytes": 80654164
-        },
-        {
-          "path": "saint-petersburg/data/functional_zones.geojson",
-          "size_bytes": 34310564
         },
         {
           "path": "saint-petersburg/data/land_use_rules.json",
@@ -43,839 +31,122 @@
         {
           "path": "saint-petersburg/data/service_type.json",
           "size_bytes": 68719
-        },
-        {
-          "path": "saint-petersburg/data/services/animal_shelter.geojson",
-          "size_bytes": 4399
-        },
-        {
-          "path": "saint-petersburg/data/services/bakery.geojson",
-          "size_bytes": 900162
-        },
-        {
-          "path": "saint-petersburg/data/services/bank.geojson",
-          "size_bytes": 148866
-        },
-        {
-          "path": "saint-petersburg/data/services/bar.geojson",
-          "size_bytes": 730004
-        },
-        {
-          "path": "saint-petersburg/data/services/beach.geojson",
-          "size_bytes": 1581426
-        },
-        {
-          "path": "saint-petersburg/data/services/brewery.geojson",
-          "size_bytes": 10683
-        },
-        {
-          "path": "saint-petersburg/data/services/bus_station.geojson",
-          "size_bytes": 4225
-        },
-        {
-          "path": "saint-petersburg/data/services/bus_stop.geojson",
-          "size_bytes": 8187524
-        },
-        {
-          "path": "saint-petersburg/data/services/cafe.geojson",
-          "size_bytes": 448582
-        },
-        {
-          "path": "saint-petersburg/data/services/cemetery.geojson",
-          "size_bytes": 12208
-        },
-        {
-          "path": "saint-petersburg/data/services/cinema.geojson",
-          "size_bytes": 10738
-        },
-        {
-          "path": "saint-petersburg/data/services/circus.geojson",
-          "size_bytes": 2467
-        },
-        {
-          "path": "saint-petersburg/data/services/convenience.geojson",
-          "size_bytes": 424177
-        },
-        {
-          "path": "saint-petersburg/data/services/dog_park.geojson",
-          "size_bytes": 5911
-        },
-        {
-          "path": "saint-petersburg/data/services/fuel.geojson",
-          "size_bytes": 69733
-        },
-        {
-          "path": "saint-petersburg/data/services/government.geojson",
-          "size_bytes": 286731
-        },
-        {
-          "path": "saint-petersburg/data/services/greenhouse_complex.geojson",
-          "size_bytes": 26865
-        },
-        {
-          "path": "saint-petersburg/data/services/guest_house.geojson",
-          "size_bytes": 102385
-        },
-        {
-          "path": "saint-petersburg/data/services/hairdresser.geojson",
-          "size_bytes": 542733
-        },
-        {
-          "path": "saint-petersburg/data/services/hospital.geojson",
-          "size_bytes": 19428
-        },
-        {
-          "path": "saint-petersburg/data/services/hostel.geojson",
-          "size_bytes": 138820
-        },
-        {
-          "path": "saint-petersburg/data/services/hotel.geojson",
-          "size_bytes": 519693
-        },
-        {
-          "path": "saint-petersburg/data/services/kindergarten.geojson",
-          "size_bytes": 958429
-        },
-        {
-          "path": "saint-petersburg/data/services/landfill.geojson",
-          "size_bytes": 36498
-        },
-        {
-          "path": "saint-petersburg/data/services/lawyer.geojson",
-          "size_bytes": 122241
-        },
-        {
-          "path": "saint-petersburg/data/services/machine_building_plant.geojson",
-          "size_bytes": 114414
-        },
-        {
-          "path": "saint-petersburg/data/services/mall.geojson",
-          "size_bytes": 41273
-        },
-        {
-          "path": "saint-petersburg/data/services/market.geojson",
-          "size_bytes": 9414
-        },
-        {
-          "path": "saint-petersburg/data/services/multifunctional_center.geojson",
-          "size_bytes": 46882
-        },
-        {
-          "path": "saint-petersburg/data/services/museum.geojson",
-          "size_bytes": 40105
-        },
-        {
-          "path": "saint-petersburg/data/services/park.geojson",
-          "size_bytes": 6696838
-        },
-        {
-          "path": "saint-petersburg/data/services/parking.geojson",
-          "size_bytes": 285754
-        },
-        {
-          "path": "saint-petersburg/data/services/pharmacy.geojson",
-          "size_bytes": 298065
-        },
-        {
-          "path": "saint-petersburg/data/services/pier.geojson",
-          "size_bytes": 335686
-        },
-        {
-          "path": "saint-petersburg/data/services/pitch.geojson",
-          "size_bytes": 376568
-        },
-        {
-          "path": "saint-petersburg/data/services/plant_nursery.geojson",
-          "size_bytes": 9875
-        },
-        {
-          "path": "saint-petersburg/data/services/playground.geojson",
-          "size_bytes": 790591
-        },
-        {
-          "path": "saint-petersburg/data/services/police.geojson",
-          "size_bytes": 51186
-        },
-        {
-          "path": "saint-petersburg/data/services/polyclinic.geojson",
-          "size_bytes": 38079
-        },
-        {
-          "path": "saint-petersburg/data/services/post.geojson",
-          "size_bytes": 48723
-        },
-        {
-          "path": "saint-petersburg/data/services/prison.geojson",
-          "size_bytes": 8017
-        },
-        {
-          "path": "saint-petersburg/data/services/recruitment.geojson",
-          "size_bytes": 29513
-        },
-        {
-          "path": "saint-petersburg/data/services/religion.geojson",
-          "size_bytes": 40109
-        },
-        {
-          "path": "saint-petersburg/data/services/reserve.geojson",
-          "size_bytes": 12085
-        },
-        {
-          "path": "saint-petersburg/data/services/restaurant.geojson",
-          "size_bytes": 198572
-        },
-        {
-          "path": "saint-petersburg/data/services/sanatorium.geojson",
-          "size_bytes": 85174
-        },
-        {
-          "path": "saint-petersburg/data/services/school.geojson",
-          "size_bytes": 592275
-        },
-        {
-          "path": "saint-petersburg/data/services/substation.geojson",
-          "size_bytes": 575869
-        },
-        {
-          "path": "saint-petersburg/data/services/subway_entrance.geojson",
-          "size_bytes": 91359
-        },
-        {
-          "path": "saint-petersburg/data/services/supermarket.geojson",
-          "size_bytes": 231559
-        },
-        {
-          "path": "saint-petersburg/data/services/swimming_pool.geojson",
-          "size_bytes": 12488
-        },
-        {
-          "path": "saint-petersburg/data/services/theatre.geojson",
-          "size_bytes": 16922
-        },
-        {
-          "path": "saint-petersburg/data/services/train_building.geojson",
-          "size_bytes": 3032
-        },
-        {
-          "path": "saint-petersburg/data/services/train_station.geojson",
-          "size_bytes": 37851
-        },
-        {
-          "path": "saint-petersburg/data/services/university.geojson",
-          "size_bytes": 34050
-        },
-        {
-          "path": "saint-petersburg/data/services/warehouse.geojson",
-          "size_bytes": 386705
-        },
-        {
-          "path": "saint-petersburg/data/services/wastewater_plant.geojson",
-          "size_bytes": 28864
-        },
-        {
-          "path": "saint-petersburg/data/services/water_works.geojson",
-          "size_bytes": 6167
-        },
-        {
-          "path": "saint-petersburg/data/services/woodworking_plant.geojson",
-          "size_bytes": 41708
-        },
-        {
-          "path": "saint-petersburg/data/services/zoo.geojson",
-          "size_bytes": 22864
         }
       ],
       "notes": [
-        "compute_road_congestion НЕ готов (нет graph_drive/b2n/n2n).",
-        "Для road_congestion: MCP-tool prepare_road_congestion_inputs (Overpass через blocksnet.relations.get_accessibility_graph)."
+        "Главный артефакт — data/acc_mx.pickle: время в пути по графу.",
+        "data/blocks_with_services.gpkg: кварталы (EPSG:32636) с land_use, population, count_*, capacity_*.",
+        "data/services/*.geojson — POI по сервисам (включены в архив).",
+        "compute_road_congestion НЕ работает (нет graph_drive.graphml + blocks_to_nodes.pickle + nodes_to_nodes.pickle).",
+        "Запуск: DATA_DIR=data/saint-petersburg/data python -m blocksnet_agent."
       ],
       "release_url": "https://github.com/Eynor-K/blocksnet-agent/releases/download/v2026-data-spb/saint-petersburg-data.zip"
     },
     "yuzhno-sakhalinsk": {
       "scenario_id": "yuzhno-sakhalinsk",
-      "description": "Южно-Сахалинск (Сахалинская область): ~28 МБ (zip ~5 МБ). Финальная интермодальная модель города: 1529 кварталов (мастер-план + ПЗЗ), 186 684 чел., OD-матрица доступности 1529×1529 (drive + PT + walk). Структура raw/build/model/{data,outputs} по образцу ekaterinburg/gatchina.",
+      "description": "Южно-Сахалинск (Сахалинская область): ~17 МБ. Интермодальная модель городского округа: 1529 кварталов (ПЗЗ + мастер-план), 186 684 чел., OD-матрица доступности 1529×1529 (drive + PT + walk).",
       "archive": "yuzhno-sakhalinsk-data.zip",
-      "size_bytes": 18796623,
-      "size_uncompressed_bytes": 49917680,
-      "sha256": "9f4d2d550a7b32da89ddca426b9057ab5d55234030eef1ac4349087902c55eaa",
-      "file_count": 63,
+      "size_bytes": 6024261,
+      "size_uncompressed_bytes": 17035681,
+      "sha256": "54687f880a79576c1c6d542bcb30d987cb8648a6d0de807288a7d9bd28803442",
+      "file_count": 7,
       "files": [
         {
           "path": "yuzhno-sakhalinsk/README.md",
-          "size_bytes": 6976
+          "size_bytes": 10687
         },
         {
-          "path": "yuzhno-sakhalinsk/build/README.md",
-          "size_bytes": 4264
+          "path": "yuzhno-sakhalinsk/data/README.md",
+          "size_bytes": 5525
         },
         {
-          "path": "yuzhno-sakhalinsk/build/blocks.gpkg",
-          "size_bytes": 1351680
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/boundaries.gpkg",
-          "size_bytes": 110592
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/buildings.gpkg",
-          "size_bytes": 7557120
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/graph_drive.urbangraph",
-          "size_bytes": 342529
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/graph_full_intermodal.urbangraph",
-          "size_bytes": 3418842
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/graph_intermodal.urbangraph",
-          "size_bytes": 3135914
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/landuse.geojson",
-          "size_bytes": 3052915
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/railways.geojson",
-          "size_bytes": 175645
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/roads.geojson",
-          "size_bytes": 11829152
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/bakery.geojson",
-          "size_bytes": 3258
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/bank.geojson",
-          "size_bytes": 6616
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/bar.geojson",
-          "size_bytes": 1274
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/beauty.geojson",
-          "size_bytes": 2584
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/bus_stop.geojson",
-          "size_bytes": 134717
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/cafe.geojson",
-          "size_bytes": 16059
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/cinema.geojson",
-          "size_bytes": 785
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/clothes.geojson",
-          "size_bytes": 12365
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/college.geojson",
-          "size_bytes": 3026
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/convenience.geojson",
-          "size_bytes": 60674
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/dentist.geojson",
-          "size_bytes": 2078
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/electronic.geojson",
-          "size_bytes": 4339
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/emergency.geojson",
-          "size_bytes": 416
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/extra_education.geojson",
-          "size_bytes": 18891
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/fire_station.geojson",
-          "size_bytes": 2383
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/hairdresser.geojson",
-          "size_bytes": 3872
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/historic.geojson",
-          "size_bytes": 16676
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/hospital.geojson",
-          "size_bytes": 2419
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/hostel.geojson",
-          "size_bytes": 4440
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/hotel.geojson",
-          "size_bytes": 13582
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/kindergarten.geojson",
-          "size_bytes": 12081
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/lawyer.geojson",
-          "size_bytes": 15576
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/library.geojson",
-          "size_bytes": 3522
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/mall.geojson",
-          "size_bytes": 2870
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/mfz.geojson",
-          "size_bytes": 1179
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/museum.geojson",
-          "size_bytes": 2567
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/park.geojson",
-          "size_bytes": 37840
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/pharmacy.geojson",
-          "size_bytes": 20847
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/pitch.geojson",
-          "size_bytes": 35085
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/playground.geojson",
-          "size_bytes": 54058
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/police.geojson",
-          "size_bytes": 6075
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/post_office.geojson",
-          "size_bytes": 4904
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/recruitment.geojson",
-          "size_bytes": 403
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/register_office.geojson",
-          "size_bytes": 532
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/religion.geojson",
-          "size_bytes": 2884
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/restaurant.geojson",
-          "size_bytes": 7919
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/school.geojson",
-          "size_bytes": 7155
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/shop_sport.geojson",
-          "size_bytes": 1750
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/stadium.geojson",
-          "size_bytes": 978
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/swimming_pool.geojson",
-          "size_bytes": 1601
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/train_building.geojson",
-          "size_bytes": 1102
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/train_station.geojson",
-          "size_bytes": 3495
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/services/university.geojson",
-          "size_bytes": 2731
-        },
-        {
-          "path": "yuzhno-sakhalinsk/build/water.geojson",
-          "size_bytes": 1363875
-        },
-        {
-          "path": "yuzhno-sakhalinsk/model/README.md",
-          "size_bytes": 3128
-        },
-        {
-          "path": "yuzhno-sakhalinsk/model/data/README.md",
-          "size_bytes": 4761
-        },
-        {
-          "path": "yuzhno-sakhalinsk/model/data/acc_mx.pickle",
+          "path": "yuzhno-sakhalinsk/data/acc_mx.pickle",
           "size_bytes": 15270379
         },
         {
-          "path": "yuzhno-sakhalinsk/model/data/archetypes.csv",
+          "path": "yuzhno-sakhalinsk/data/archetypes.csv",
           "size_bytes": 11434
         },
         {
-          "path": "yuzhno-sakhalinsk/model/data/blocks_with_services.gpkg",
+          "path": "yuzhno-sakhalinsk/data/blocks_with_services.gpkg",
           "size_bytes": 1662976
         },
         {
-          "path": "yuzhno-sakhalinsk/model/data/land_use_rules.json",
+          "path": "yuzhno-sakhalinsk/data/land_use_rules.json",
           "size_bytes": 1335
         },
         {
-          "path": "yuzhno-sakhalinsk/model/data/service_type.json",
+          "path": "yuzhno-sakhalinsk/data/service_type.json",
           "size_bytes": 73345
-        },
-        {
-          "path": "yuzhno-sakhalinsk/raw/README.md",
-          "size_bytes": 3210
         }
       ],
       "notes": [
-        "Главный артефакт — model/data/acc_mx.pickle (1529×1529 Sparse[float32, inf]): время в пути по графу drive+PT+walk, median 64.5 мин, max 401.6 мин, 19.3% пар недостижимы.",
-        "model/data/blocks_with_services.gpkg: 1529 кварталов (ПЗЗ+мастер-план, 1541 исходных минус 12 пустых MultiPolygon-обёрток), 109 колонок (block_id, land_use, population, site_area, MP, residential/business/.../agriculture, share, 44 count_*, 43 capacity_*, building aggregates).",
-        "build/blocks.gpkg (sha256 3bc055cf…) — обновлённая геометрия 1541 блока, включая 13 МП-зон (СТК Горный воздух, АЭРО Сити, Северная долина, Реновация северной ПРОМ зоны, …).",
-        "build/landuse.geojson: 832 полигона ПЗЗ (Ж1/Ж1С/Ж2/Ж3, ОД1*, ИТ1/ИТ2, Р1-Р4, СН1-СН4, СХ1/СХ2/С3, М1/М2, П/ОП).",
-        "model/data/land_use_rules.json: маппинг ПЗЗ → LandUse (для воспроизводства).",
-        "build/ содержит сырьё и промежуточные слои (boundary/landuse/buildings/roads/services/*.geojson + graph_*.urbangraph).",
-        "raw/ пуст — сырьё уже обработано вручную до добавления в репозиторий.",
-        "12 пустых MultiPolygon-блоков (block_id 275, 338, 346, 436-440, 452, 484-486) исключены из модели — артефакт исходной геометрии мастер-плана, не имеют ни площади, ни centroid.",
-        "load_blocks / load_accessibility_matrix / compute_service_provision / compute_scenario_provision / recommend_blocks_for_services работают. compute_road_congestion НЕ работает (нет graph_drive.graphml, есть только graph_drive.urbangraph в build/).",
-        "Воспроизводимость: scripts/build_yuzhno_sakhalinsk_blocks_with_services.py + scripts/build_yuzhno_sakhalinsk_full_intermodal_matrix.py (iduedu==2.2.0, Overpass mirror overpass.kumi.systems).",
-        "Запуск: DATA_DIR=data/yuzhno-sakhalinsk/model/data OUTPUT_DIR=data/yuzhno-sakhalinsk/model/outputs python -m blocksnet_agent."
-      ]
+        "Главный артефакт — data/acc_mx.pickle (1529×1529 Sparse[float32, inf]): время в пути по графу drive+PT+walk, median 64.4 мин, max 401.6 мин, 19.3% пар недостижимы.",
+        "data/blocks_with_services.gpkg: 1529 кварталов (EPSG:32654), 109 колонок (block_id, land_use, population, site_area, MP, ALT-A, ALT-B, share, count_*, capacity_*).",
+        "data/land_use_rules.json: маппинг шифров ПЗЗ → LandUse.",
+        "load_blocks / load_accessibility_matrix / compute_service_provision / compute_scenario_provision / recommend_blocks_for_services работают.",
+        "compute_road_congestion НЕ работает (нет graph_drive.graphml + blocks_to_nodes.pickle + nodes_to_nodes.pickle).",
+        "Запуск: DATA_DIR=data/yuzhno-sakhalinsk/data python -m blocksnet_agent."
+      ],
+      "release_url": "https://github.com/Eynor-K/blocksnet-agent/releases/download/v2026-data-yuzhno-sakhalinsk/yuzhno-sakhalinsk-data.zip"
     },
     "gatchina": {
       "scenario_id": "gatchina",
-      "description": "Гатчина (Ленинградская область): ~3 МБ (zip ~4.9 МБ). Финальная интермодальная модель: 351 квартал, OD-матрица доступности 351×351 (PT + walk + drive). Структура raw/build/model/{data,outputs} по образцу ekaterinburg.",
+      "description": "Гатчина (Ленинградская область): ~3 МБ (zip ~1 МБ). Финальная интермодальная модель: 517 кварталов, 91 464 чел., OD-матрица доступности 517×517 (drive + PT + walk).",
       "archive": "gatchina-data.zip",
-      "size_bytes": 4731607,
-      "size_uncompressed_bytes": 13396396,
-      "sha256": "98c0e14641741e0533c5d2a1623860811ddba6d95bba4537f133ac95b2200c7b",
-      "file_count": 69,
+      "size_bytes": 1028547,
+      "size_uncompressed_bytes": 2788061,
+      "sha256": "d0570adc592b7b3b28f972472a61c98be38590f9d0faa8ac20f9676b112961f5",
+      "file_count": 6,
       "files": [
         {
           "path": "gatchina/README.md",
-          "size_bytes": 6062
+          "size_bytes": 10448
         },
         {
-          "path": "gatchina/build/README.md",
-          "size_bytes": 3912
+          "path": "gatchina/data/README.md",
+          "size_bytes": 4523
         },
         {
-          "path": "gatchina/build/boundary.gpkg",
-          "size_bytes": 102400
+          "path": "gatchina/data/acc_mx.pickle",
+          "size_bytes": 2195190
         },
         {
-          "path": "gatchina/build/buildings.gpkg",
-          "size_bytes": 2248704
+          "path": "gatchina/data/blocks_with_services.gpkg",
+          "size_bytes": 503808
         },
         {
-          "path": "gatchina/build/graph_drive.urbangraph",
-          "size_bytes": 114824
+          "path": "gatchina/data/land_use_rules.json",
+          "size_bytes": 747
         },
         {
-          "path": "gatchina/build/graph_full_intermodal.urbangraph",
-          "size_bytes": 1071963
-        },
-        {
-          "path": "gatchina/build/graph_intermodal.urbangraph",
-          "size_bytes": 986236
-        },
-        {
-          "path": "gatchina/build/landuse.gpkg",
-          "size_bytes": 688128
-        },
-        {
-          "path": "gatchina/build/roads.gpkg",
-          "size_bytes": 1703936
-        },
-        {
-          "path": "gatchina/build/scripts/README.md",
-          "size_bytes": 1217
-        },
-        {
-          "path": "gatchina/build/services/bank.gpkg",
-          "size_bytes": 106496
-        },
-        {
-          "path": "gatchina/build/services/bar.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/beauty.gpkg",
-          "size_bytes": 114688
-        },
-        {
-          "path": "gatchina/build/services/bus_station.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/bus_stop.gpkg",
-          "size_bytes": 139264
-        },
-        {
-          "path": "gatchina/build/services/cafe.gpkg",
-          "size_bytes": 106496
-        },
-        {
-          "path": "gatchina/build/services/camp.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/cinema.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/clothes.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/college.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/convenience.gpkg",
-          "size_bytes": 118784
-        },
-        {
-          "path": "gatchina/build/services/dentist.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/electronic.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/emergency.gpkg",
-          "size_bytes": 110592
-        },
-        {
-          "path": "gatchina/build/services/extra_education.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/fire_station.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/hairdresser.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/historic.gpkg",
-          "size_bytes": 106496
-        },
-        {
-          "path": "gatchina/build/services/hospital.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/hostel.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/hotel.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/houseware.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/kindergarten.gpkg",
-          "size_bytes": 106496
-        },
-        {
-          "path": "gatchina/build/services/lawyer.gpkg",
-          "size_bytes": 106496
-        },
-        {
-          "path": "gatchina/build/services/library.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/mall.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/marketplace.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/mfz.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/museum.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/park.gpkg",
-          "size_bytes": 110592
-        },
-        {
-          "path": "gatchina/build/services/pharmacy.gpkg",
-          "size_bytes": 110592
-        },
-        {
-          "path": "gatchina/build/services/pitch.gpkg",
-          "size_bytes": 106496
-        },
-        {
-          "path": "gatchina/build/services/playground.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/police.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/polyclinic.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/post_office.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/recruitment.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/register_office.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/religion.gpkg",
-          "size_bytes": 114688
-        },
-        {
-          "path": "gatchina/build/services/restaurant.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/roddom.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/school.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/shop_sport.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/sport_centre.gpkg",
-          "size_bytes": 106496
-        },
-        {
-          "path": "gatchina/build/services/stadium.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/swimming_pool.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/theatre.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/train_building.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/train_station.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/trauma.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/university.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/build/services/women_clinic.gpkg",
-          "size_bytes": 98304
-        },
-        {
-          "path": "gatchina/model/README.md",
-          "size_bytes": 3076
-        },
-        {
-          "path": "gatchina/model/data/README.md",
-          "size_bytes": 5176
-        },
-        {
-          "path": "gatchina/model/data/acc_mx.pickle",
-          "size_bytes": 674327
-        },
-        {
-          "path": "gatchina/model/data/blocks_with_services.gpkg",
-          "size_bytes": 413696
-        },
-        {
-          "path": "gatchina/model/data/land_use_rules.json",
-          "size_bytes": 1074
-        },
-        {
-          "path": "gatchina/model/data/service_type.json",
-          "size_bytes": 68719
-        },
-        {
-          "path": "gatchina/raw/README.md",
-          "size_bytes": 2722
+          "path": "gatchina/data/service_type.json",
+          "size_bytes": 73345
         }
       ],
       "notes": [
-        "Главный артефакт — model/data/acc_mx.pickle (351×351 Sparse[float32, inf]): время в пути по графу drive+PT+walk, median 30.2 мин, max 72.3 мин, 35.5% пар недостижимы.",
-        "model/data/blocks_with_services.gpkg: 351 квартал (ФГИС ТП функциональные зоны через spatial join), содержит колонку block_id (int64, 0..350), совпадающую с индексом acc_mx.pickle, 46 сервисов capacity_*+count_*.",
-        "model/data/land_use_rules.json: маппинг ФГИС ТП → LandUse (для воспроизводства).",
-        "build/ содержит сырьё и промежуточные слои (boundary/landuse/buildings/roads/services/*.gpkg + graph_*.urbangraph).",
-        "raw/ пуст — сырьё уже обработано вручную до добавления в репозиторий.",
-        "compute_road_congestion НЕ работает (нет graph_drive.graphml).",
-        "Воспроизводимость: scripts/build_gatchina_full_intermodal_matrix.py (iduedu==2.2.0).",
-        "Запуск: DATA_DIR=data/gatchina/model/data OUTPUT_DIR=data/gatchina/model/outputs python -m blocksnet_agent."
-      ]
+        "Главный артефакт — data/acc_mx.pickle (517×517 Sparse[float32, inf]): время в пути по графу drive+PT+walk, median 9.1 мин, max 45.4 мин, 0% пар недостижимы.",
+        "data/blocks_with_services.gpkg: 517 кварталов (EPSG:32636), 126 колонок (block_id, src_id, mp, land_use, population, count_*, capacity_*).",
+        "data/land_use_rules.json: маппинг TYPE_ZONE_ ФГИС ТП → LandUse.",
+        "data/service_type.json: каталог нормативов 98 сервисов.",
+        "load_blocks / load_accessibility_matrix / compute_service_provision / compute_scenario_provision / recommend_blocks_for_services работают.",
+        "compute_road_congestion НЕ работает (нет graph_drive.graphml + blocks_to_nodes.pickle + nodes_to_nodes.pickle).",
+        "Запуск: DATA_DIR=data/gatchina/data python -m blocksnet_agent."
+      ],
+      "release_url": "https://github.com/Eynor-K/blocksnet-agent/releases/download/v2026-data-gatchina/gatchina-data.zip"
     },
     "moscow": {
       "scenario_id": "moscow",
       "description": "Москва: ~1.3 ГБ (только runtime-набор). blocks_with_services.gpkg (23926 кварталов, 43 count_*+capacity_* сервиса) + acc_mx.pickle (23926x23926, float16) + POI. Provision работает для сервисов, представленных в capacity_*; school в исходной выгрузке отсутствует.",
       "archive": "moscow-data.zip",
-      "size_bytes": 848043320,
-      "size_uncompressed_bytes": 1308357169,
-      "sha256": "53a0ec9cfd6f9b581369a71de29609464fc6f5ea2f9ea4954dbfb0393d2ae8d6",
-      "file_count": 54,
+      "size_bytes": 838152708,
+      "size_uncompressed_bytes": 1165505882,
+      "sha256": "f5eeaddccabdef37f4f9765fa664b37761a7ed0bbe9a146dd764fc432a889716",
+      "file_count": 4,
       "files": [
         {
           "path": "moscow/README.md",
-          "size_bytes": 4599
+          "size_bytes": 4605
         },
         {
           "path": "moscow/data/acc_mx.pickle",
@@ -888,213 +159,13 @@
         {
           "path": "moscow/data/service_type.json",
           "size_bytes": 68719
-        },
-        {
-          "path": "moscow/data/services/agricultural_services.geojson",
-          "size_bytes": 27083
-        },
-        {
-          "path": "moscow/data/services/animal_shelter.geojson",
-          "size_bytes": 2495
-        },
-        {
-          "path": "moscow/data/services/bank.geojson",
-          "size_bytes": 6316399
-        },
-        {
-          "path": "moscow/data/services/brewery.geojson",
-          "size_bytes": 2330
-        },
-        {
-          "path": "moscow/data/services/bus_station.geojson",
-          "size_bytes": 3624
-        },
-        {
-          "path": "moscow/data/services/bus_stop.geojson",
-          "size_bytes": 1711932
-        },
-        {
-          "path": "moscow/data/services/cinema.geojson",
-          "size_bytes": 293138
-        },
-        {
-          "path": "moscow/data/services/construction.geojson",
-          "size_bytes": 23307
-        },
-        {
-          "path": "moscow/data/services/convenience.geojson",
-          "size_bytes": 634083
-        },
-        {
-          "path": "moscow/data/services/electronics_industry.geojson",
-          "size_bytes": 5103
-        },
-        {
-          "path": "moscow/data/services/energy.geojson",
-          "size_bytes": 6716
-        },
-        {
-          "path": "moscow/data/services/engineering.geojson",
-          "size_bytes": 1440
-        },
-        {
-          "path": "moscow/data/services/farmland.geojson",
-          "size_bytes": 1062935
-        },
-        {
-          "path": "moscow/data/services/food_industry.geojson",
-          "size_bytes": 10072
-        },
-        {
-          "path": "moscow/data/services/forest.geojson",
-          "size_bytes": 43694732
-        },
-        {
-          "path": "moscow/data/services/fuel.geojson",
-          "size_bytes": 2127096
-        },
-        {
-          "path": "moscow/data/services/guest_house.geojson",
-          "size_bytes": 46357
-        },
-        {
-          "path": "moscow/data/services/hairdresser.geojson",
-          "size_bytes": 302893
-        },
-        {
-          "path": "moscow/data/services/hospital.geojson",
-          "size_bytes": 46440
-        },
-        {
-          "path": "moscow/data/services/landfill.geojson",
-          "size_bytes": 14240
-        },
-        {
-          "path": "moscow/data/services/light_industry.geojson",
-          "size_bytes": 44901
-        },
-        {
-          "path": "moscow/data/services/machine_building_plant.geojson",
-          "size_bytes": 114617
-        },
-        {
-          "path": "moscow/data/services/mall.geojson",
-          "size_bytes": 1698581
-        },
-        {
-          "path": "moscow/data/services/market.geojson",
-          "size_bytes": 270908
-        },
-        {
-          "path": "moscow/data/services/metallurgy.geojson",
-          "size_bytes": 9994
-        },
-        {
-          "path": "moscow/data/services/museum.geojson",
-          "size_bytes": 1383040
-        },
-        {
-          "path": "moscow/data/services/notary.geojson",
-          "size_bytes": 281501
-        },
-        {
-          "path": "moscow/data/services/oil_refinery.geojson",
-          "size_bytes": 4401
-        },
-        {
-          "path": "moscow/data/services/park.geojson",
-          "size_bytes": 62869179
-        },
-        {
-          "path": "moscow/data/services/pharmacy.geojson",
-          "size_bytes": 634702
-        },
-        {
-          "path": "moscow/data/services/pier.geojson",
-          "size_bytes": 17222
-        },
-        {
-          "path": "moscow/data/services/playground.geojson",
-          "size_bytes": 2471030
-        },
-        {
-          "path": "moscow/data/services/police.geojson",
-          "size_bytes": 1463332
-        },
-        {
-          "path": "moscow/data/services/policlinic.geojson",
-          "size_bytes": 209944
-        },
-        {
-          "path": "moscow/data/services/post.geojson",
-          "size_bytes": 38207
-        },
-        {
-          "path": "moscow/data/services/prison.geojson",
-          "size_bytes": 2830
-        },
-        {
-          "path": "moscow/data/services/recruitment.geojson",
-          "size_bytes": 31857
-        },
-        {
-          "path": "moscow/data/services/religion.geojson",
-          "size_bytes": 133535
-        },
-        {
-          "path": "moscow/data/services/reserve.geojson",
-          "size_bytes": 49080
-        },
-        {
-          "path": "moscow/data/services/restaurant.geojson",
-          "size_bytes": 10808191
-        },
-        {
-          "path": "moscow/data/services/sanatorium.geojson",
-          "size_bytes": 47755
-        },
-        {
-          "path": "moscow/data/services/subway_entrance.geojson",
-          "size_bytes": 1078897
-        },
-        {
-          "path": "moscow/data/services/supermarket.geojson",
-          "size_bytes": 490738
-        },
-        {
-          "path": "moscow/data/services/swimming_pool.geojson",
-          "size_bytes": 13807
-        },
-        {
-          "path": "moscow/data/services/theatre.geojson",
-          "size_bytes": 739289
-        },
-        {
-          "path": "moscow/data/services/train_station.geojson",
-          "size_bytes": 48345
-        },
-        {
-          "path": "moscow/data/services/university.geojson",
-          "size_bytes": 1480402
-        },
-        {
-          "path": "moscow/data/services/warehouse.geojson",
-          "size_bytes": 71675
-        },
-        {
-          "path": "moscow/data/services/woodworking.geojson",
-          "size_bytes": 9770
-        },
-        {
-          "path": "moscow/data/services/woodworking_plant.geojson",
-          "size_bytes": 1148
         }
       ],
       "notes": [
         "compute_service_provision / compute_scenario_provision / recommend_blocks_for_services работают для 43 сервисов с capacity_*; school отсутствует в исходном services_gdf.parquet.",
-        "compute_road_congestion НЕ готов (graph_drive.pickle — не graphml; нет blocks_to_nodes/nodes_to_nodes).",
+        "compute_road_congestion НЕ готов.",
         "load_accessibility_matrix приводит матрицу к float64 → ~4.6 ГБ RAM; нужно ≥8 ГБ свободной памяти.",
-        "Рабочие артефакты (model.pickle, t_zones*.gpkg, graph_*.pickle, result_*.geojson, *.parquet, building_population_2022.gpkg) в архив НЕ входят — это ~2.8 ГБ промежуточных данных пайплайна."
+        "Промежуточные артефакты (model.pickle, t_zones*.gpkg, graph_*.pickle, result_*.geojson, *.parquet, building_population_2022.gpkg) в архив НЕ входят."
       ],
       "release_url": "https://github.com/Eynor-K/blocksnet-agent/releases/download/v2026-data-moscow/moscow-data.zip"
     },
@@ -1102,14 +173,18 @@
       "scenario_id": "korsakov",
       "description": "Корсаков (Сахалинская область): ~28 МБ (zip ~5 МБ). Финальная интермодальная модель города: 1951 квартал (ПЗЗ), 32 793 чел., OD-матрица доступности 1951×1951 (drive + PT + walk).",
       "archive": "korsakov-data.zip",
-      "size_bytes": 4896491,
-      "size_uncompressed_bytes": 29036449,
-      "sha256": "b9ce98ef725ef03e5f7ec5aca4ebc6883c97e4bb60212cc1c3a989dbbd622e20",
-      "file_count": 4,
+      "size_bytes": 4896855,
+      "size_uncompressed_bytes": 29036789,
+      "sha256": "78fb2e5ae0b6ce9d009e598dd8afc07f32d5d1db44cc0ea82153db29436be82c",
+      "file_count": 5,
       "files": [
         {
           "path": "korsakov/README.md",
-          "size_bytes": 7558
+          "size_bytes": 7570
+        },
+        {
+          "path": "korsakov/data/README.md",
+          "size_bytes": 328
         },
         {
           "path": "korsakov/data/acc_mx.pickle",
@@ -1125,11 +200,10 @@
         }
       ],
       "notes": [
-        "Главный артефакт — acc_mx.pickle (1951×1951 Sparse[float32, inf]): время в пути по графу drive+PT+walk, median 86 мин, max 261 мин, 13.6% пар недостижимы.",
-        "blocks_with_services.gpkg: 1951 кварталов (ПЗЗ), 99 колонок (land_use, population, site_area, 45 count_*, 45 capacity_*).",
+        "Главный артефакт — data/acc_mx.pickle (1951×1951 Sparse[float32, inf]): время в пути по графу drive+PT+walk, median 86 мин, max 261 мин, 13.6% пар недостижимы.",
+        "data/blocks_with_services.gpkg: 1951 кварталов (ПЗЗ), 99 колонок, 45 count_*, 45 capacity_*.",
         "load_blocks / load_accessibility_matrix / compute_service_provision / compute_scenario_provision / recommend_blocks_for_services работают.",
-        "compute_road_congestion НЕ работает (graph_drive.graphml + blocks_to_nodes.pickle + nodes_to_nodes.pickle отсутствуют в релизе).",
-        "Воспроизводимость: scripts/build_korsakov_blocks_with_services.py + scripts/build_korsakov_full_intermodal_matrix.py + переименование acc_mx_full_intermodal.pickle → acc_mx.pickle (требует iduedu==2.2.0 в .venv).",
+        "compute_road_congestion НЕ работает.",
         "Запуск: DATA_DIR=data/korsakov/data python -m blocksnet_agent."
       ],
       "release_url": "https://github.com/Eynor-K/blocksnet-agent/releases/download/v2026-data-korsakov/korsakov-data.zip"
@@ -1138,14 +212,18 @@
       "scenario_id": "uray",
       "description": "Урай (ХМАО-Югра): ~3 МБ (zip ~1 МБ). Финальная интермодальная модель: 472 квартала, 19 102 чел., OD-матрица 472×472 (drive + walk; PT в Урае отсутствует в OSM).",
       "archive": "uray-data.zip",
-      "size_bytes": 877549,
-      "size_uncompressed_bytes": 2517679,
-      "sha256": "d254350b3c41ddeba80896d2ed6b65911064e7f8471a33d4b94ad749ab7422b2",
-      "file_count": 4,
+      "size_bytes": 877850,
+      "size_uncompressed_bytes": 2517908,
+      "sha256": "a8b8e2a894480b36c57776ca3e3549ba65996da5eb2d4dab75432983666ce262",
+      "file_count": 5,
       "files": [
         {
           "path": "uray/README.md",
-          "size_bytes": 8006
+          "size_bytes": 7915
+        },
+        {
+          "path": "uray/data/README.md",
+          "size_bytes": 320
         },
         {
           "path": "uray/data/acc_mx.pickle",
@@ -1161,12 +239,11 @@
         }
       ],
       "notes": [
-        "Главный артефакт — acc_mx.pickle (472×472 Sparse[float32, inf]): median 79 мин, max 419 мин, 32.8% пар недостижимы.",
-        "blocks_with_services.gpkg: 472 квартала (ФГИС ТП функциональные зоны 1:1), 134 колонки (land_use, population, site_area, 50 count_*, 49 capacity_*).",
+        "Главный артефакт — data/acc_mx.pickle (472×472 Sparse[float32, inf]): median 79 мин, max 419 мин, 32.8% пар недостижимы.",
+        "data/blocks_with_services.gpkg: 472 квартала, 50 count_*, 49 capacity_*.",
+        "PT в Урае отсутствует в OSM.",
         "load_blocks / load_accessibility_matrix / compute_service_provision / compute_scenario_provision / recommend_blocks_for_services работают.",
-        "compute_road_congestion НЕ работает (graph_drive.graphml + blocks_to_nodes.pickle + nodes_to_nodes.pickle отсутствуют в релизе).",
-        "PT в Урае отсутствует в OSM (No routes found for public transport) — реалистично для малого города ХМАО.",
-        "Воспроизводимость: scripts/build_uray_full_intermodal_matrix.py + переименование acc_mx_full_intermodal.pickle → acc_mx.pickle (требует iduedu==2.2.0 в .venv).",
+        "compute_road_congestion НЕ работает.",
         "Запуск: DATA_DIR=data/uray/data python -m blocksnet_agent."
       ],
       "release_url": "https://github.com/Eynor-K/blocksnet-agent/releases/download/v2026-data-uray/uray-data.zip"
@@ -1175,10 +252,10 @@
       "scenario_id": "vasilievsky-island",
       "description": "Васильевский остров (СПб): ~140 МБ. Готовые road_congestion inputs, blocks_with_services.gpkg в корне сценария. acc_mx.pickle ОТСУТСТВУЕТ — provision-расчёты не работают.",
       "archive": "vasilievsky-island-data.zip",
-      "size_bytes": 31084959,
-      "size_uncompressed_bytes": 145694020,
-      "sha256": "d27a136f923f15d09f0c0769bf7883cf53460a25c1e5e5ac0ca9ba9adbd65721",
-      "file_count": 70,
+      "size_bytes": 31087045,
+      "size_uncompressed_bytes": 145696672,
+      "sha256": "cca58b411b9840ebe7687d01bcec4f543b844ff9e231d423a2366b7a0de7db21",
+      "file_count": 74,
       "files": [
         {
           "path": "vasilievsky-island/README.md",
@@ -1191,6 +268,22 @@
         {
           "path": "vasilievsky-island/blocks_with_services.gpkg",
           "size_bytes": 331776
+        },
+        {
+          "path": "vasilievsky-island/build/README.md",
+          "size_bytes": 892
+        },
+        {
+          "path": "vasilievsky-island/build/scripts/README.md",
+          "size_bytes": 358
+        },
+        {
+          "path": "vasilievsky-island/graph_drive.graphml",
+          "size_bytes": 344435
+        },
+        {
+          "path": "vasilievsky-island/data/README.md",
+          "size_bytes": 348
         },
         {
           "path": "vasilievsky-island/data/blocks.gpkg",
@@ -1453,19 +546,64 @@
           "size_bytes": 22864
         },
         {
-          "path": "vasilievsky-island/graph_drive.graphml",
-          "size_bytes": 344435
-        },
-        {
           "path": "vasilievsky-island/nodes_to_nodes.pickle",
           "size_bytes": 2022650
+        },
+        {
+          "path": "vasilievsky-island/raw/README.md",
+          "size_bytes": 1054
         }
       ],
       "notes": [
         "acc_mx.pickle отсутствует → compute_service_provision, compute_scenario_provision, recommend_blocks_for_services упадут.",
-        "compute_road_congestion полностью готов (graph_drive + b2n + n2n).",
+        "compute_road_congestion полностью готов (graph_drive.graphml + blocks_to_nodes.pickle + nodes_to_nodes.pickle).",
         "Запуск: DATA_DIR=data/vasilievsky-island python -m blocksnet_agent."
-      ]
+      ],
+      "release_url": "https://github.com/Eynor-K/blocksnet-agent/releases/download/v2026-data-vasilievsky-island/vasilievsky-island-data.zip"
+    },
+    "ekaterinburg": {
+      "scenario_id": "ekaterinburg",
+      "description": "Екатеринбург (Свердловская область): ~70 МБ. Интермодальная модель: 3111 кварталов (ФГИС ТП), 1 569 622 чел., OD-матрица доступности 3111×3111 (drive + PT + walk).",
+      "archive": "ekaterinburg-data.zip",
+      "size_bytes": 29529731,
+      "size_uncompressed_bytes": 69645041,
+      "sha256": "233fce2740b83268c3bd7a574349cba9f3b1e6e883f2ab4b6b4ccc0ae27fa6a4",
+      "file_count": 6,
+      "files": [
+        {
+          "path": "ekaterinburg/README.md",
+          "size_bytes": 5776
+        },
+        {
+          "path": "ekaterinburg/data/README.md",
+          "size_bytes": 3933
+        },
+        {
+          "path": "ekaterinburg/data/acc_mx.pickle",
+          "size_bytes": 67597811
+        },
+        {
+          "path": "ekaterinburg/data/blocks_with_services.gpkg",
+          "size_bytes": 1961984
+        },
+        {
+          "path": "ekaterinburg/data/land_use_rules.json",
+          "size_bytes": 2192
+        },
+        {
+          "path": "ekaterinburg/data/service_type.json",
+          "size_bytes": 73345
+        }
+      ],
+      "notes": [
+        "Главный артефакт — data/acc_mx.pickle (3111×3111 Sparse[float32, inf]): время в пути по графу drive+PT+walk, median 78.4 мин, max 439.8 мин, 13.1% пар недостижимы.",
+        "data/blocks_with_services.gpkg: 3111 кварталов (EPSG:32641), 67 сервисов (count_*, capacity_*).",
+        "data/land_use_rules.json: маппинг ФГИС ТП urban10_classid_v → LandUse.",
+        "load_blocks / load_accessibility_matrix / compute_service_provision / compute_scenario_provision / recommend_blocks_for_services работают.",
+        "compute_road_congestion в процессе (graph_drive.urbangraph в репо, но нет blocks_to_nodes.pickle + nodes_to_nodes.pickle).",
+        "Запуск: DATA_DIR=data/ekaterinburg/data python -m blocksnet_agent."
+      ],
+      "release_url": "https://github.com/Eynor-K/blocksnet-agent/releases/download/v2026-data-ekaterinburg/ekaterinburg-data.zip"
     }
   }
 }

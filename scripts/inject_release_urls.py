@@ -14,6 +14,8 @@
   --tag-moscow <tag>       (default: v2026-data-moscow)
   --tag-korsakov <tag>     (default: v2026-data-korsakov)
   --tag-uray <tag>         (default: v2026-data-uray)
+  --tag-ekaterinburg <tag> (default: v2026-data-ekaterinburg)
+  --tag-vasilievsky <tag>  (default: v2026-data-vasilievsky-island)
 
 Без аргументов — дефолты для текущего репозитория.
 """
@@ -36,6 +38,8 @@ def main() -> int:
     p.add_argument("--tag-moscow", default="v2026-data-moscow")
     p.add_argument("--tag-korsakov", default="v2026-data-korsakov")
     p.add_argument("--tag-uray", default="v2026-data-uray")
+    p.add_argument("--tag-ekaterinburg", default="v2026-data-ekaterinburg")
+    p.add_argument("--tag-vasilievsky", default="v2026-data-vasilievsky-island")
     args = p.parse_args()
 
     tags = {
@@ -45,12 +49,12 @@ def main() -> int:
         "moscow": args.tag_moscow,
         "korsakov": args.tag_korsakov,
         "uray": args.tag_uray,
+        "ekaterinburg": args.tag_ekaterinburg,
+        "vasilievsky-island": args.tag_vasilievsky,
     }
     m = json.loads(MANIFEST.read_text(encoding="utf-8"))
     for sid, entry in m["scenarios"].items():
         archive = entry["archive"]
-        if sid == "vasilievsky-island":
-            continue  # vasilievsky-island сейчас не архивируется
         tag = tags.get(sid)
         if tag is None:
             continue
