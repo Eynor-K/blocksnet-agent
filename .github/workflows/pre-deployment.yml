@@ -73,6 +73,8 @@ jobs:
     if: success()
     steps:
       - uses: actions/checkout@v5
+      - name: Prepare smoke configuration
+        run: cp .env.example .env
       - name: Build and start
         run: docker compose up -d
       - name: Wait healthchecks
