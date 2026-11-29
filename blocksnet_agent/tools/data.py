@@ -184,7 +184,11 @@ def _parse_land_use(value):
 def ensure_blocks(state: dict, data_dir):
     """Возвращает кварталы из кэша, загружая их при первом обращении."""
     if "blocks" not in state:
-        blocks = gpd.read_file(data_dir / "blocks_with_services.gpkg")
+        blocks = gpd.read_file(state.get("_prepared_blocks_path", data_dir / "blocks_with_services.gpkg"))
+        if "block_id" in blocks.columns:
+            if blocks["block_id"].isna().any() or not blocks["block_id"].is_unique:
+                raise ValueError("block_id must be unique and non-null")
+            blocks.index = pd.Index(blocks["block_id"].to_numpy())
         if "land_use" in blocks.columns:
             blocks["land_use"] = blocks["land_use"].apply(_parse_land_use)
         blocks["site_area"] = blocks.geometry.area
@@ -195,7 +199,7 @@ def ensure_blocks(state: dict, data_dir):
 def ensure_acc_mx(state: dict, data_dir):
     """Возвращает матрицу доступности из кэша, загружая её при первом обращении."""
     if "acc_mx" not in state:
-        acc_mx = pd.read_pickle(data_dir / "acc_mx.pickle")
+        acc_mx = pd.read_pickle(state.get("_prepared_acc_mx_path", data_dir / "acc_mx.pickle"))
         state["acc_mx"] = acc_mx.astype("float64")
     return state["acc_mx"]
 
