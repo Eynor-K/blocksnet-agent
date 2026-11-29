@@ -9,6 +9,17 @@ from typing import Any
 import pytest
 
 
+@pytest.fixture
+def configured_agent(monkeypatch):
+    """Use dummy configuration; agent execution is mocked in these tests."""
+    from blocksnet_mcp import agent_tool
+
+    settings = agent_tool.get_mcp_settings().model_copy(update={
+        "chat_url": "http://localhost:1234/v1", "api_key": "test-key", "model": "test-model",
+    })
+    monkeypatch.setattr(agent_tool, "get_mcp_settings", lambda: settings)
+
+
 def test_analyze_urban_question_validation_returns_structured_response() -> None:
     """P0.2: ошибка валидации → структурированный dict, не raise."""
     from blocksnet_mcp.tools_mcp import analyze_urban_question
@@ -30,7 +41,7 @@ def test_analyze_urban_question_requires_positive_iterations() -> None:
     assert result["error_code"] == "VALIDATION_ERROR"
 
 
-def test_progress_callback_accepted_without_llm(monkeypatch) -> None:
+def test_progress_callback_accepted_without_llm(monkeypatch, configured_agent) -> None:
     """P0.2: progress callback регистрируется в start_run без реального LLM-вызова.
 
     Заглушаем BlocksNetAgent.run чтобы вернуть фиктивный результат — проверяем,
@@ -69,7 +80,7 @@ def test_progress_callback_accepted_without_llm(monkeypatch) -> None:
         assert isinstance(message, str)
 
 
-def test_agent_exception_returns_structured_failed(monkeypatch) -> None:
+def test_agent_exception_returns_structured_failed(monkeypatch, configured_agent) -> None:
     """P0.2: исключение внутри агента → status=failed с error_code, не голая строка в isError."""
     from blocksnet_mcp import tools_mcp
     from blocksnet_agent import BlocksNetAgent
