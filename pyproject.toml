@@ -23,8 +23,9 @@ mcp = [
     "geopandas>=0.14.0",
     "pandas>=2.0.0",
     "numpy>=1.24.0",
-    "networkx>=3.1,<4.0",
+    "networkx>=3.4,<4.0",
     "iduedu==0.4.1",
+    "osmnx>=2,<3",
     "blocksnet>=1.0.0a9",  # road_congestion metric is vendored under blocksnet_agent.vendor.road_congestion
     "matplotlib>=3.7.0",
     "optuna>=3.4.0",
