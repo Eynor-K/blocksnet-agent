@@ -90,11 +90,19 @@ jobs:
           curl -fsS http://localhost:8080/.well-known/agent-card.json | jq -e '.skills | length >= 2'
       - name: Verify MCP import
         run: docker compose exec -T mcp python -c "from blocksnet_mcp.server import get_mcp; get_mcp(); print('OK')"
+      - name: Verify MCP over HTTP
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8001/health && break
+            sleep 5
+          done
+          curl -fsS http://localhost:8001/health | jq -e '.transport == "streamable-http"'
       - name: Show container diagnostics on failure
         if: failure()
         run: |
           docker compose ps -a
           docker inspect blocksnet-mcp --format '{{json .State}}' || true
+          docker inspect blocksnet-mcp-http --format '{{json .State}}' || true
           docker compose logs --tail=100 || true
       - name: Cleanup
         if: always()
