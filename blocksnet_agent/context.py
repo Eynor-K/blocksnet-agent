@@ -183,7 +183,7 @@ def resolve_context(
     )
 
 
-def available_scenarios(data_dir: Path, *, limit: int = 20) -> list[str]:
+def available_scenarios(data_dir: Path, *, limit: int | None = 20) -> list[str]:
     """Имена подготовленных датасетов — подкаталоги ``DATA_DIR``.
 
     Пока UrbanDB не подключён, это и есть полный перечень допустимых значений
