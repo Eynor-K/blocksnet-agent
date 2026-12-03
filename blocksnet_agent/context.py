@@ -100,6 +100,15 @@ def _safe_data_dir(scenario_id: str | None, data_dir: Path) -> Path:
     return candidate
 
 
+def model_data_dir(scenario_dir: Path) -> Path | None:
+    """Find a materialized model without treating an empty scenario folder as one."""
+    for relative in (".", "data", "model/data", "build/model/data", "release_model/data", "osm_model/data"):
+        candidate = scenario_dir / relative
+        if (candidate / "blocks_with_services.gpkg").is_file():
+            return candidate.resolve()
+    return None
+
+
 def resolve_context(
     *,
     scenario_id: str | None,
@@ -160,6 +169,11 @@ def resolve_context(
                 f"scenario {safe_scenario!r} materialization did not produce data dir",
                 code=ERROR_SCENARIO_NOT_MATERIALIZED,
             )
+
+    if safe_scenario is not None:
+        # Preserve the legacy empty-directory contract, but resolve real models
+        # to the directory actually consumed by the analytics loaders.
+        target_data_dir = model_data_dir(target_data_dir) or target_data_dir
 
     return ScenarioContext(
         scenario_id=safe_scenario,

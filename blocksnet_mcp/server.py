@@ -324,7 +324,132 @@ def _register_session_tools(mcp: FastMCP) -> None:
         store = get_session_store()
         return store.info(session_id)
 
-    for fn in (open_session, close_session, session_info):
+    def get_result_page(result_key: str, session_id: str = "default", offset: int = 0, limit: int = 100,
+                        bbox: list[float] | None = None, columns: list[str] | None = None) -> dict[str, Any]:
+        """Return a session result as paginated GeoJSON or a NetworkX node-link graph.
+
+        Tabular block results are joined to the loaded blocks by index. GeoJSON
+        uses WGS84 coordinates. For graphs, follow next_offset until it is null.
+        """
+        from blocksnet_mcp.results import result_page
+
+        session = get_session_store().get(session_id)
+        if session is None:
+            return build_envelope("get_result_page", session_id, "", error_code=ERROR_CODE_SESSION_NOT_FOUND, error="session not found")
+        try:
+            return {"status": "ok", "session_id": session_id, "result_key": result_key,
+                    **result_page(session.state, result_key, offset, limit, bbox, columns)}
+        except (ValueError, TypeError) as exc:
+            return build_envelope("get_result_page", session_id, "", error_code="RESULT_EXPORT_ERROR", error=str(exc))
+
+    def prepare_city(scenario_id: str, osm_relation_id: int, calculate_accessibility: bool = False) -> dict[str, Any]:
+        """Reuse a model by scenario_id or start OSM preparation for an OSM relation.
+
+        Preparation is asynchronous. A generated geometry model does not imply
+        that population, service capacities or accessibility are available.
+        """
+        from blocksnet_mcp.cities import start_city_job
+        settings = get_mcp_settings()
+        try:
+            return start_city_job(settings.data_dir, settings.output_dir, scenario_id, osm_relation_id, calculate_accessibility)
+        except Exception as exc:
+            return {"status": "failed", "error_code": "CITY_PREPARATION_ERROR", "error": str(exc)}
+
+    def city_preparation_status(job_id: str) -> dict[str, Any]:
+        """Get the current state and eventual result of a prepare_city job."""
+        from blocksnet_mcp.cities import city_job
+        try:
+            return city_job(get_mcp_settings().output_dir, job_id)
+        except ValueError as exc:
+            return {"status": "failed", "error_code": "CITY_JOB_ERROR", "error": str(exc)}
+
+    def cancel_city_preparation(job_id: str) -> dict[str, Any]:
+        """Request cancellation; a running OSM request stops at the next stage boundary."""
+        from blocksnet_mcp.cities import city_job
+        try:
+            return city_job(get_mcp_settings().output_dir, job_id, cancel=True)
+        except ValueError as exc:
+            return {"status": "failed", "error_code": "CITY_JOB_ERROR", "error": str(exc)}
+
+    def load_city_layer(layer: str, session_id: str = "default") -> dict[str, Any]:
+        """Load blocks or an OSM boundary/roads/buildings/services layer into a session."""
+        import geopandas as gpd
+        session = get_session_store().get(session_id)
+        if session is None:
+            return {"status": "failed", "error": "session not found"}
+        if layer not in ("blocks", "boundary", "roads", "buildings", "services"):
+            return {"status": "failed", "error": "unknown city layer"}
+        data_dir = session.data_dir or get_mcp_settings().data_dir
+        path = data_dir / "blocks_with_services.gpkg" if layer == "blocks" else data_dir.parent / "raw" / (layer + ".geojson")
+        if not path.is_file():
+            return {"status": "failed", "error": f"layer {layer} is unavailable"}
+        try:
+            session.state[layer] = gpd.read_file(path)
+            if layer == "blocks" and "block_id" in session.state[layer]:
+                blocks = session.state[layer]
+                if blocks["block_id"].isna().any() or not blocks["block_id"].is_unique:
+                    session.state.pop(layer, None)
+                    raise ValueError("block_id must be unique and non-null")
+                blocks.index = blocks["block_id"].to_numpy()
+            return {"status": "ok", "session_id": session_id, "result_key": layer, "features": len(session.state[layer])}
+        except Exception as exc:
+            return {"status": "failed", "error": str(exc)}
+
+    def list_city_layers(session_id: str = "default") -> dict[str, Any]:
+        """List available model layers, saved graphs, and session result keys."""
+        session = get_session_store().get(session_id)
+        if session is None:
+            return {"status": "failed", "error": "session not found"}
+        data = session.data_dir or get_mcp_settings().data_dir
+        layers = [name for name in ("boundary", "roads", "buildings", "services") if (data.parent / "raw" / (name + ".geojson")).is_file()]
+        if (data / "blocks_with_services.gpkg").is_file():
+            layers.insert(0, "blocks")
+        graphs = [name for name in ("graph_all", "graph_drive", "graph_walk", "graph_intermodal") if (data / (name + ".graphml")).is_file()]
+        return {"status": "ok", "layers": layers, "graphs": graphs,
+                "session_results": [key for key in session.state if not key.startswith("_")]}
+
+    def load_city_graph(graph: str, session_id: str = "default") -> dict[str, Any]:
+        """Load a saved GraphML transport graph into the session."""
+        import networkx as nx
+        session = get_session_store().get(session_id)
+        if session is None:
+            return {"status": "failed", "error": "session not found"}
+        if graph not in ("graph_all", "graph_drive", "graph_walk", "graph_intermodal"):
+            return {"status": "failed", "error": "unknown city graph"}
+        data = session.data_dir or get_mcp_settings().data_dir
+        path = data / (graph + ".graphml")
+        if not path.is_file():
+            return {"status": "failed", "error": "graph is unavailable"}
+        try:
+            loaded = nx.read_graphml(path, force_multigraph=True)
+            session.state[graph] = loaded
+            return {"status": "ok", "result_key": graph, "nodes": loaded.number_of_nodes(), "edges": loaded.number_of_edges()}
+        except Exception as exc:
+            return {"status": "failed", "error": str(exc)}
+
+    def export_session_result(result_key: str, session_id: str = "default") -> dict[str, Any]:
+        """Export a session layer to GeoPackage or graph to GraphML for chunked download."""
+        from blocksnet_mcp.results import export_result
+        session = get_session_store().get(session_id)
+        if session is None:
+            return {"status": "failed", "error": "session not found"}
+        try:
+            return {"status": "ok", **export_result(session.state, result_key, session.output_dir or get_mcp_settings().output_dir)}
+        except Exception as exc:
+            return {"status": "failed", "error": str(exc)}
+
+    def get_artifact_chunk(artifact_id: str, session_id: str = "default", offset: int = 0, limit: int = 131072) -> dict[str, Any]:
+        """Read an exported file as base64 bytes; follow next_offset until null."""
+        from blocksnet_mcp.results import artifact_chunk
+        session = get_session_store().get(session_id)
+        if session is None:
+            return {"status": "failed", "error": "session not found"}
+        try:
+            return {"status": "ok", **artifact_chunk(session.state, artifact_id, offset, limit)}
+        except (ValueError, OSError) as exc:
+            return {"status": "failed", "error": str(exc)}
+
+    for fn in (open_session, close_session, session_info, get_result_page, prepare_city, city_preparation_status, cancel_city_preparation, list_city_layers, load_city_layer, load_city_graph, export_session_result, get_artifact_chunk):
         mcp.add_tool(fn)
 
 
