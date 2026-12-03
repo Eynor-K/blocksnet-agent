@@ -36,6 +36,8 @@ MCP-server экспонирует 36 raw-tools + 3 session-tools через MCP-
 
 Доступный первый этап: [инструменты MCP для подготовки сервисов](data-pipeline/mcp-tools.md).
 
+Классификация и восполнение: [инструменты исследования, проверки источников и распределения вместимости](data-pipeline/mcp-enrichment.md).
+
 | Задача | Начать с |
 |---|---|
 | Подключиться к проекту впервые | [../README.md](../README.md) → [architecture.md](architecture.md) |
