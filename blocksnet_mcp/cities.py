@@ -31,11 +31,13 @@ def model_info(data_dir: Path, scenario_id: str) -> dict | None:
     if model is None:
         return None
     import geopandas as gpd
-    sample = gpd.read_file(model / "blocks_with_services.gpkg", rows=1)
+    sample = gpd.read_file(model / "blocks_with_services.gpkg")
     if (sample.empty or sample.crs is None or sample.geometry.isna().any()
-            or not sample.geometry.is_valid.all()
+            or sample.geometry.is_empty.any() or not sample.geometry.is_valid.all()
             or not sample.geometry.geom_type.isin(["Polygon", "MultiPolygon"]).all()):
         raise ValueError("existing city model has no valid blocks or CRS")
+    if "block_id" in sample and (sample["block_id"].isna().any() or not sample["block_id"].is_unique):
+        raise ValueError("existing city model has invalid block_id")
     metadata_path = model.parent / "metadata.json"
     metadata = json.loads(metadata_path.read_text(encoding="utf-8")) if metadata_path.is_file() else {}
     return {"scenario_id": scenario_id, "data_dir": str(model), "source": metadata.get("source", "existing"),
@@ -59,12 +61,20 @@ def _checkpoint(job: Path, stage: str) -> None:
     _write_json(job, state)
 
 
-def _download_and_build(relation_id: int, target: Path, checkpoint, calculate_accessibility: bool = False) -> dict:
+def _download_and_build(relation_id: int, target: Path, checkpoint, calculate_accessibility: bool = False,
+                        service_profile: str = "core", refresh_osm: bool = False,
+                        cache_dir: Path | None = None) -> dict:
     """Download OSM geometry and cut blocks using the BlocksNet enclosure method."""
     import geopandas as gpd
     import osmnx as ox
     import pandas as pd
     from shapely.ops import polygonize
+    from blocksnet_agent.data_pipeline.osm import collect_services, fetch_osm_features
+    from blocksnet_agent.data_pipeline.preparation import prepare_services
+    from blocksnet_agent.data_pipeline.registry import REGISTRY_VERSION, service_registry
+    from blocksnet_agent.data_pipeline import SCHEMA_VERSION
+
+    registry = service_registry(service_profile)
 
     # OSMnx uses process-wide settings, so configure them consistently from the
     # server environment rather than modifying them per user request.
@@ -88,17 +98,13 @@ def _download_and_build(relation_id: int, target: Path, checkpoint, calculate_ac
     if lines.empty:
         raise ValueError("OSM contains no road network in the selected boundary")
 
-    checkpoint("buildings_and_services")
-    def fetch(tags):
-        try:
-            return ox.features_from_polygon(polygon, tags).to_crs(projected.crs)
-        except ox._errors.InsufficientResponseError:
-            return gpd.GeoDataFrame(geometry=[], crs=projected.crs)
-
-    features = fetch({"building": True, "amenity": True, "shop": True, "healthcare": True, "education": True})
-    buildings = features[features["building"].notna()].copy() if "building" in features else features.iloc[0:0].copy()
-    service_tags = [name for name in ("amenity", "shop", "healthcare", "education") if name in features]
-    services = features[features[service_tags].notna().any(axis=1)].copy() if service_tags else features.iloc[0:0].copy()
+    checkpoint("collect_buildings")
+    buildings, building_collection = fetch_osm_features(polygon, {"building": True},
+        lambda: checkpoint("collect_buildings"), cache_dir, refresh_osm)
+    services, service_collection = collect_services(polygon, service_profile, checkpoint, cache_dir, refresh_osm)
+    checkpoint("normalize_services")
+    prepared, service_report = prepare_services(services.to_crs(projected.crs), profile=service_profile)
+    service_report["collection"] = service_collection
     checkpoint("blocks")
     # BlocksNet's cut_urban_blocks imports its optional torch classifier even
     # when no classifier is requested. Reproduce its enclosure operation here
@@ -114,22 +120,61 @@ def _download_and_build(relation_id: int, target: Path, checkpoint, calculate_ac
     blocks["block_id"] = blocks.index
     blocks["site_area"] = blocks.geometry.area
 
-    # Exact OSM amenity names are counts, not estimated service capacities.
-    if not services.empty and "amenity" in services.columns:
-        points = services[services["amenity"].notna()][["amenity", "geometry"]].copy()
-        points["geometry"] = points.geometry.representative_point()
-        joined = gpd.sjoin(points, blocks[["geometry"]], predicate="within", how="inner")
-        for name, group in joined.groupby("amenity"):
-            name = str(name)
-            if name.replace("_", "").isalnum() and len(name) <= 48:
-                counts = group.groupby("index_right").size()
-                blocks["count_" + name] = blocks.index.map(counts).fillna(0).astype(int)
+    # Count each prepared object once, including points on block boundaries.
+    # A count does not certify normative eligibility or physical capacity.
+    checkpoint("attribute_services")
+    assignments = []
+    block_lookup = blocks[["block_id", "geometry"]]
+    for row in prepared.itertuples(index=False):
+        point = row.geometry if row.geometry.geom_type == "Point" else row.geometry.representative_point()
+        hits = block_lookup.sindex.query(point, predicate="intersects")
+        choices = sorted(int(blocks.iloc[int(i)]["block_id"]) for i in hits)
+        if not choices:
+            service_report["events"].append({"code": "outside_blocks", "service_id": row.service_id})
+            continue
+        if len(choices) > 1:
+            service_report["events"].append({"code": "block_boundary_assignment", "service_id": row.service_id,
+                                             "candidates": choices, "selected": choices[0]})
+        assignments.append({"service_id": row.service_id, "service_type": row.service_type, "block_id": choices[0]})
+    for name in registry:
+        count = pd.Series([a["block_id"] for a in assignments if a["service_type"] == name], dtype="int64").value_counts()
+        blocks["count_" + name] = blocks["block_id"].map(count).fillna(0).astype("int64")
+    # A rejected or unresolved representation can hide/double a physical
+    # facility. Its category's count is unknown, rather than a plausible zero.
+    from blocksnet_agent.data_pipeline.registry import classify
+    from blocksnet_agent.data_pipeline.schemas import missing
+    incomplete_counts = set()
+    nonblocking = {"point_absorbed", "duplicate_removed", "geometry_repaired", "block_boundary_assignment"}
+    by_id = {row.service_id: row.service_type for row in prepared.itertuples(index=False)}
+    for event in service_report["events"]:
+        if event["code"] in nonblocking:
+            continue
+        if event.get("service_id") in by_id:
+            incomplete_counts.add(by_id[event["service_id"]])
+        for source_id in event.get("record_ids", []):
+            properties = service_report["sources"][source_id]["properties"]
+            properties = {key: None if missing(value) else value for key, value in properties.items()}
+            incomplete_counts.update(classify(properties, service_profile))
+    for name in incomplete_counts:
+        blocks["count_" + name] = pd.Series(pd.NA, index=blocks.index, dtype="Int64")
+    from collections import Counter
+    service_report["assignments"] = assignments
+    service_report["event_counts"] = dict(Counter(e["code"] for e in service_report["events"]))
+    if service_report["event_counts"].get("outside_blocks"):
+        service_report["status"] = "partial"
+    service_report["assigned_features"] = len(assignments)
+    service_report["incomplete_count_categories"] = sorted(incomplete_counts)
 
     data = target / "data"
     raw = target / "raw"
     data.mkdir(parents=True)
     raw.mkdir()
+    audit = target / "audit"
+    audit.mkdir()
     blocks.to_file(data / "blocks_with_services.gpkg", driver="GPKG", index=False)
+    prepared.to_file(data / "services.gpkg", layer="services", driver="GPKG", index=False)
+    _write_json(audit / "service_preparation.json", service_report)
+    _write_json(audit / "collection.json", {"buildings": building_collection, "services": service_collection})
     ox.save_graphml(graph, data / "graph_all.graphml")
     if calculate_accessibility:
         import networkx as nx
@@ -153,17 +198,31 @@ def _download_and_build(relation_id: int, target: Path, checkpoint, calculate_ac
         ox.save_graphml(walk, data / "graph_walk.graphml")
     # GeoJSON output preserves OSM tags as JSON-compatible strings when needed.
     for name, layer in (("boundary", boundary), ("roads", lines), ("buildings", buildings), ("services", services)):
-        if not layer.empty:
-            (raw / f"{name}.geojson").write_text(layer.to_crs(4326).to_json(default=str), encoding="utf-8")
+        (raw / f"{name}.geojson").write_text(layer.to_crs(4326).to_json(default=str, drop_id=True), encoding="utf-8")
+    checkpoint("validate_services")
+    restored = gpd.read_file(data / "services.gpkg")
+    if (len(restored) != len(prepared) or restored.crs != prepared.crs
+            or not restored["service_id"].is_unique or restored.geometry.isna().any()
+            or restored.geometry.is_empty.any() or not restored.geometry.is_valid.all()
+            or set(restored) != set(prepared)):
+        raise ValueError("prepared service export failed validation")
+    summary = {key: value for key, value in service_report.items()
+               if key not in ("sources", "events", "lineage", "assignments", "collection")}
     return {"source": "OpenStreetMap", "osm_relation_id": relation_id,
             "created_at": datetime.now(timezone.utc).isoformat(), "crs": str(blocks.crs),
             "block_count": len(blocks), "building_count": len(buildings), "service_count": len(services),
+            "schema_version": SCHEMA_VERSION, "registry_version": REGISTRY_VERSION,
+            "service_profile": service_profile, "prepared_service_count": len(prepared),
+            "service_preparation": summary, "collection": {"buildings": building_collection, "services": service_collection},
+            "artifacts": {"services": "data/services.gpkg", "raw_services": "raw/services.geojson",
+                          "service_report": "audit/service_preparation.json"},
             "accessibility_method": "walk network, 4.8 km/h; nearest graph node, without access legs" if calculate_accessibility else None,
             "limitations": ["OSM geometries only; population and service capacities are not estimated.",
                             "Block boundaries are cut from the OSM road network and may require review."]}
 
 
-def _restore_archive(data_dir: Path, scenario_id: str, work: Path, checkpoint) -> bool:
+def _restore_archive(data_dir: Path, scenario_id: str, work: Path, checkpoint,
+                      service_profile: str | None = None, relation_id: int | None = None) -> bool:
     manifest = data_dir / "manifest.json"
     if not manifest.is_file():
         return False
@@ -203,6 +262,11 @@ def _restore_archive(data_dir: Path, scenario_id: str, work: Path, checkpoint) -
     restored = unpack / scenario_id
     if model_data_dir(restored) is None:
         raise ValueError("city archive has no model blocks")
+    restored_info = model_info(unpack, scenario_id)
+    if relation_id is not None:
+        _check_identity(restored_info, relation_id)
+    if service_profile is not None:
+        _check_profile(restored_info, service_profile)
     checkpoint("publishing_archive")
     scenario = _safe_data_dir(scenario_id, data_dir)
     scenario.mkdir(parents=True, exist_ok=True)
@@ -213,7 +277,8 @@ def _restore_archive(data_dir: Path, scenario_id: str, work: Path, checkpoint) -
     return True
 
 
-def _run_job(data_dir: Path, job: Path, scenario_id: str, relation_id: int, calculate_accessibility: bool) -> None:
+def _run_job(data_dir: Path, job: Path, scenario_id: str, relation_id: int, calculate_accessibility: bool,
+             service_profile: str = "core", refresh_osm: bool = False) -> None:
     work = None
     try:
         lock_path = data_dir / ".city-locks" / (scenario_id + ".lock")
@@ -224,15 +289,18 @@ def _run_job(data_dir: Path, job: Path, scenario_id: str, relation_id: int, calc
             existing = model_info(data_dir, scenario_id)
             if existing:
                 _check_identity(existing, relation_id)
+                _check_profile(existing, service_profile)
                 result = existing
                 reused = True
             else:
                 work = Path(tempfile.mkdtemp(prefix=".city-build-", dir=data_dir))
                 _checkpoint(job, "checking_archive")
-                reused = _restore_archive(data_dir, scenario_id, work, lambda stage: _checkpoint(job, stage))
+                reused = _restore_archive(data_dir, scenario_id, work, lambda stage: _checkpoint(job, stage),
+                                          service_profile, relation_id)
                 if not reused:
                     staging = work / "osm_model"
-                    metadata = _download_and_build(relation_id, staging, lambda stage: _checkpoint(job, stage), calculate_accessibility)
+                    metadata = _download_and_build(relation_id, staging, lambda stage: _checkpoint(job, stage),
+                        calculate_accessibility, service_profile, refresh_osm, data_dir / ".osm-sources")
                     _write_json(staging / "metadata.json", metadata)
                     _checkpoint(job, "publishing")
                     scenario = _safe_data_dir(scenario_id, data_dir)
@@ -254,21 +322,33 @@ def _run_job(data_dir: Path, job: Path, scenario_id: str, relation_id: int, calc
             shutil.rmtree(work, ignore_errors=True)
 
 
-def start_city_job(data_dir: Path, output_dir: Path, scenario_id: str, relation_id: int, calculate_accessibility: bool = False) -> dict:
+def _check_profile(info: dict, service_profile: str) -> None:
+    actual = info.get("metadata", {}).get("service_profile")
+    if actual is not None and actual != service_profile:
+        raise ValueError(f"existing model uses service profile {actual}; choose another scenario_id for {service_profile}")
+
+
+def start_city_job(data_dir: Path, output_dir: Path, scenario_id: str, relation_id: int, calculate_accessibility: bool = False,
+                    service_profile: str = "core", refresh_osm: bool = False) -> dict:
+    from blocksnet_agent.data_pipeline.registry import service_registry
+    service_registry(service_profile)
     _validate_scenario_id(scenario_id)
-    if not isinstance(relation_id, int) or relation_id <= 0:
+    if isinstance(relation_id, bool) or not isinstance(relation_id, int) or relation_id <= 0:
         raise ValueError("osm_relation_id must be a positive OSM relation ID")
     data_dir.mkdir(parents=True, exist_ok=True)
     existing = model_info(data_dir, scenario_id)
     if existing:
         _check_identity(existing, relation_id)
+        _check_profile(existing, service_profile)
         return {"status": "completed", "reused": True, "model": existing}
     job_id = uuid.uuid4().hex
     job = output_dir / ".city-jobs" / (job_id + ".json")
     state = {"job_id": job_id, "scenario_id": scenario_id, "osm_relation_id": relation_id, "owner_pid": os.getpid(),
-             "calculate_accessibility": calculate_accessibility, "status": "queued", "stage": "queued"}
+             "calculate_accessibility": calculate_accessibility, "service_profile": service_profile,
+             "refresh_osm": refresh_osm, "status": "queued", "stage": "queued"}
     _write_json(job, state)
-    threading.Thread(target=_run_job, args=(data_dir, job, scenario_id, relation_id, calculate_accessibility), daemon=True).start()
+    threading.Thread(target=_run_job, args=(data_dir, job, scenario_id, relation_id, calculate_accessibility,
+                                           service_profile, refresh_osm), daemon=True).start()
     return state
 
 

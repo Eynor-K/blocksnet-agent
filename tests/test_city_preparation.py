@@ -71,12 +71,16 @@ def test_osm_builder_and_reuse(tmp_path, monkeypatch):
     import osmnx as ox
     boundary = gpd.GeoDataFrame(geometry=[Polygon([(30, 60), (30.01, 60), (30.01, 60.01), (30, 60.01)])], crs=4326)
     road = gpd.GeoDataFrame(geometry=[LineString([(30.005, 60), (30.005, 60.01)])], crs=4326)
-    amenities = gpd.GeoDataFrame({"amenity": ["school"]}, geometry=[Point(30.002, 60.002)], crs=4326)
+    amenities = gpd.GeoDataFrame({"amenity": ["school"], "element_type": ["node"], "osmid": [1]}, geometry=[Point(30.002, 60.002)], crs=4326)
     monkeypatch.setattr(ox, "geocode_to_gdf", lambda *a, **kw: boundary)
     monkeypatch.setattr(ox, "graph_from_polygon", lambda *a, **kw: object())
     monkeypatch.setattr(ox, "graph_to_gdfs", lambda g: (None, road))
     monkeypatch.setattr(ox, "save_graphml", lambda graph, path: path.write_text("<graphml/>") )
-    monkeypatch.setattr(ox, "features_from_polygon", lambda polygon, tags: amenities if "amenity" in tags else road.iloc[0:0])
+    from blocksnet_agent.data_pipeline import osm
+    def fetch(polygon, tags, *args):
+        frame = amenities if "amenity" in tags else road.iloc[0:0]
+        return frame, {"tags": tags, "status": "empty" if frame.empty else "complete", "cached": False}
+    monkeypatch.setattr(osm, "fetch_osm_features", fetch)
     data, output = tmp_path / "data", tmp_path / "out"
     queued = cities.start_city_job(data, output, "newcity", 42)
     result = wait(output, queued["job_id"])
@@ -128,7 +132,8 @@ def test_optional_walking_matrix_and_no_fabricated_population(tmp_path, monkeypa
     monkeypatch.setattr(ox, "project_graph", lambda g, **kw: g)
     monkeypatch.setattr(ox.distance, "nearest_nodes", lambda g, x, y: [1] * len(x))
     monkeypatch.setattr(ox, "save_graphml", lambda g, path: path.write_text("<graphml/>") )
-    monkeypatch.setattr(ox, "features_from_polygon", lambda *a, **kw: road.iloc[0:0])
+    from blocksnet_agent.data_pipeline import osm
+    monkeypatch.setattr(osm, "fetch_osm_features", lambda *a, **kw: (road.iloc[0:0], {"status": "empty"}))
     target = tmp_path / "model"
     metadata = cities._download_and_build(42, target, lambda stage: None, True)
     matrix = pd.read_pickle(target / "data" / "acc_mx.pickle")

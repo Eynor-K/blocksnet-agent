@@ -342,16 +342,20 @@ def _register_session_tools(mcp: FastMCP) -> None:
         except (ValueError, TypeError) as exc:
             return build_envelope("get_result_page", session_id, "", error_code="RESULT_EXPORT_ERROR", error=str(exc))
 
-    def prepare_city(scenario_id: str, osm_relation_id: int, calculate_accessibility: bool = False) -> dict[str, Any]:
+    def prepare_city(scenario_id: str, osm_relation_id: int, calculate_accessibility: bool = False,
+                     service_profile: str = "core", refresh_osm: bool = False) -> dict[str, Any]:
         """Reuse a model by scenario_id or start OSM preparation for an OSM relation.
 
-        Preparation is asynchronous. A generated geometry model does not imply
-        that population, service capacities or accessibility are available.
+        New cities collect core/extended registry candidates, normalize services
+        and save separate source and audit layers. refresh_osm refreshes cached
+        source queries only during a new build; existing models are reused.
+        Geometry preparation does not certify population or capacity evidence.
         """
         from blocksnet_mcp.cities import start_city_job
         settings = get_mcp_settings()
         try:
-            return start_city_job(settings.data_dir, settings.output_dir, scenario_id, osm_relation_id, calculate_accessibility)
+            return start_city_job(settings.data_dir, settings.output_dir, scenario_id, osm_relation_id,
+                                  calculate_accessibility, service_profile, refresh_osm)
         except Exception as exc:
             return {"status": "failed", "error_code": "CITY_PREPARATION_ERROR", "error": str(exc)}
 
@@ -372,26 +376,52 @@ def _register_session_tools(mcp: FastMCP) -> None:
             return {"status": "failed", "error_code": "CITY_JOB_ERROR", "error": str(exc)}
 
     def load_city_layer(layer: str, session_id: str = "default") -> dict[str, Any]:
-        """Load blocks or an OSM boundary/roads/buildings/services layer into a session."""
+        """Load a model layer into a session. services prefers prepared subject data.
+
+        prepared_services explicitly loads the clean layer and its audit report;
+        raw_services explicitly loads OSM source. Legacy services without a
+        prepared layer remain available with stage=raw. Source is never hidden
+        inside a prepared subject layer.
+        """
         import geopandas as gpd
         session = get_session_store().get(session_id)
         if session is None:
             return {"status": "failed", "error": "session not found"}
-        if layer not in ("blocks", "boundary", "roads", "buildings", "services"):
+        if layer not in ("blocks", "boundary", "roads", "buildings", "services", "raw_services", "prepared_services"):
             return {"status": "failed", "error": "unknown city layer"}
         data_dir = session.data_dir or get_mcp_settings().data_dir
-        path = data_dir / "blocks_with_services.gpkg" if layer == "blocks" else data_dir.parent / "raw" / (layer + ".geojson")
+        prepared = layer in ("services", "prepared_services") and (data_dir / "services.gpkg").is_file()
+        if layer == "prepared_services" and not prepared:
+            return {"status": "failed", "error": "prepared services are unavailable; this model has not run service preparation"}
+        path = (data_dir / "blocks_with_services.gpkg" if layer == "blocks"
+                else data_dir / "services.gpkg" if prepared
+                else data_dir.parent / "raw" / (("services" if layer == "raw_services" else layer) + ".geojson"))
         if not path.is_file():
             return {"status": "failed", "error": f"layer {layer} is unavailable"}
         try:
-            session.state[layer] = gpd.read_file(path)
+            loaded = gpd.read_file(path)
+            report = None
+            if prepared:
+                import json
+                from blocksnet_agent.data_pipeline.schemas import SERVICE_FIELDS, typed_frame
+                if set(loaded) != set(SERVICE_FIELDS) or not loaded["service_id"].is_unique or loaded["service_id"].isna().any():
+                    raise ValueError("prepared services do not conform to subject schema")
+                loaded = typed_frame(loaded.to_dict("records"), loaded.crs)
+                report_path = data_dir.parent / "audit" / "service_preparation.json"
+                if report_path.is_file():
+                    report = json.loads(report_path.read_text(encoding="utf-8"))
+            session.state[layer] = loaded
+            if report is not None:
+                session.state.setdefault("_service_preparation_reports", {})[layer] = report
             if layer == "blocks" and "block_id" in session.state[layer]:
                 blocks = session.state[layer]
                 if blocks["block_id"].isna().any() or not blocks["block_id"].is_unique:
                     session.state.pop(layer, None)
                     raise ValueError("block_id must be unique and non-null")
                 blocks.index = blocks["block_id"].to_numpy()
-            return {"status": "ok", "session_id": session_id, "result_key": layer, "features": len(session.state[layer])}
+            return {"status": "ok", "session_id": session_id, "result_key": layer, "features": len(session.state[layer]),
+                    "stage": "prepared" if prepared else "model" if layer == "blocks" else "raw",
+                    "report_available": report is not None}
         except Exception as exc:
             return {"status": "failed", "error": str(exc)}
 
@@ -401,7 +431,13 @@ def _register_session_tools(mcp: FastMCP) -> None:
         if session is None:
             return {"status": "failed", "error": "session not found"}
         data = session.data_dir or get_mcp_settings().data_dir
-        layers = [name for name in ("boundary", "roads", "buildings", "services") if (data.parent / "raw" / (name + ".geojson")).is_file()]
+        layers = [name for name in ("boundary", "roads", "buildings") if (data.parent / "raw" / (name + ".geojson")).is_file()]
+        if (data / "services.gpkg").is_file():
+            layers.extend(["services", "prepared_services"])
+        if (data.parent / "raw" / "services.geojson").is_file():
+            layers.append("raw_services")
+            if "services" not in layers:
+                layers.append("services")
         if (data / "blocks_with_services.gpkg").is_file():
             layers.insert(0, "blocks")
         graphs = [name for name in ("graph_all", "graph_drive", "graph_walk", "graph_intermodal") if (data / (name + ".graphml")).is_file()]

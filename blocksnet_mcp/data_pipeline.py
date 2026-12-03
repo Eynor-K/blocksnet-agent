@@ -29,7 +29,7 @@ def register_data_pipeline_tools(mcp):
         return session
 
     def summary(report):
-        return {k: v for k, v in report.items() if k not in ("events", "sources", "lineage")}
+        return {k: v for k, v in report.items() if k not in ("events", "sources", "lineage", "assignments", "collection")}
 
     @guarded
     def get_service_registry(profile: str = "core") -> dict[str, Any]:
@@ -132,14 +132,15 @@ def register_data_pipeline_tools(mcp):
         session = session_for(session_id)
         if offset < 0 or not 1 <= limit <= 1000:
             raise ValueError("offset must be non-negative; limit must be between 1 and 1000")
-        if section not in ("events", "sources", "lineage"):
-            raise ValueError("section must be events, sources or lineage")
+        if section not in ("events", "sources", "lineage", "assignments", "collection"):
+            raise ValueError("section must be events, sources, lineage, assignments or collection")
         with session.state.setdefault("_service_preparation_lock", RLock()):
             report = session.state.get("_service_preparation_reports", {}).get(result_key)
             if report is None:
                 raise ValueError("report is unavailable in this session")
             entries = ([{"record_id": key, **value} for key, value in sorted(report[section].items())]
-                       if section == "sources" else report[section])
+                       if section == "sources" else report.get("collection", {}).get("queries", [])
+                       if section == "collection" else report.get(section, []))
             return {"status": "ok", "session_id": session_id, "result_key": result_key,
                     "summary": summary(report), "section": section, "items": entries[offset:offset + limit],
                     "total": len(entries), "offset": offset,

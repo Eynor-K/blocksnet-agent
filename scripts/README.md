@@ -30,6 +30,7 @@
 | `generate_tool_catalog.py` | Регенерация `docs/mcp_tool_catalog.md` из живого кода (`build_catalog()`); запускать после изменения tools |
 | `package_data.py` | Упаковка сценариев из `data/<scenario>/data/` в иммутабельные zip + запись `data/manifest.json` (SHA256, размеры, списки файлов) |
 | `fetch_data.py` | Скачивание/распаковка архива сценария по SHA256 — из GitHub Release или локального файла |
+| `pilot_service_pipeline.py` | Ограниченный сетевой пилот сбора и предобработки сервисов; сохраняет сырьё, предметный слой и аудит без публикации города |
 
 ## Скрипты в `scripts/dev/` (только локально)
 

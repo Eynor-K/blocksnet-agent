@@ -34,6 +34,7 @@ outputs/
 # OSM timestamp'ы делают diff бесполезным).
 cache/
 data/_cache/
+data/.osm-sources/
 
 # Local example datasets and preprocessing sandboxes
 examples/
@@ -69,6 +70,7 @@ scripts/.*~
 !scripts/build_moscow_blocks_with_services.py
 !scripts/fetch_data.py
 !scripts/inject_release_urls.py
+!scripts/pilot_service_pipeline.py
 
 # Whitelist: smoke-проверки MCP/A2A (CI + локальный регресс)
 !scripts/smoke_client.py
