@@ -111,7 +111,8 @@ def assemble_model(blocks, services, enrichment, matrix=None, coverage_confirmed
     benign = {"point_absorbed", "duplicate_removed", "geometry_repaired", "block_boundary_assignment"}
     unresolved = [e for e in prep.get("events", []) if e["code"] not in benign]
     # Rejected/unclassified geometry may have no service ID: it can hide a whole category.
-    source_complete = coverage_confirmed and bool(prep) and not unresolved
+    source_complete = (coverage_confirmed and bool(prep) and not unresolved
+                       and prep.get("collection", {}).get("status", "complete") == "complete")
     population_ready = result.population.notna().all()
     readiness = {}
     for kind, spec in registry.items():
@@ -166,6 +167,7 @@ def assemble_model(blocks, services, enrichment, matrix=None, coverage_confirmed
               "population_ready": bool(population_ready), "accessibility_ready": matrix_ready,
               "services": readiness, "assignments": assignments, "unassigned_service_ids": unassigned,
               "enrichment": checked, "input_services": json.loads(services.to_json()),
+              "input_services_crs": services.crs.to_string(),
               "limitations": checked["limitations"],
               "status": "ok" if all(r["counts_complete"] for r in readiness.values()) and not unassigned else "partial"}
     return result, included, report
@@ -204,7 +206,7 @@ def publish_model(root, blocks, services, report, matrix=None):
             validate_matrix(matrix, blocks.block_id)
             matrix.to_pickle(data / "acc_mx.pickle")
         (staging / "audit.json").write_text(json.dumps(report, ensure_ascii=False, allow_nan=False), encoding="utf-8")
-        metadata = {k: v for k, v in report.items() if k not in ("enrichment", "input_services", "assignments")}
+        metadata = {k: v for k, v in report.items() if k not in ("enrichment", "input_services", "input_services_crs", "assignments")}
         metadata["files"] = {str(path.relative_to(staging)): sha256(path.read_bytes()).hexdigest()
                              for path in staging.rglob("*") if path.is_file()}
         (staging / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, allow_nan=False), encoding="utf-8")

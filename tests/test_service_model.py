@@ -148,7 +148,8 @@ def test_full_mcp_build_publish_open_and_session_isolation(tmp_path):
     assert published["artifact_id"] in session.state["_mcp_artifacts"]
     opened = call("open_service_model")
     child = get_session_store().get(opened["session_id"])
-    assert child.data_dir != session.data_dir and not child.state
+    assert child.data_dir != session.data_dir
+    assert child.state["enriched_services_restored"].service_id.tolist() == services.service_id.tolist()
     assert session.state["blocks"].capacity_school.tolist() == [999, 999]
     foreign = get_session_store().get_or_create("foreign", data_dir=tmp_path, output_dir=tmp_path)
     denied = asyncio.run(get_mcp().call_tool("open_service_model", {"session_id": foreign.session_id}))[1]

@@ -33,6 +33,27 @@ def register_service_model_tools(mcp):
     def lock(session):
         return session.state.setdefault("_service_preparation_lock", RLock())
 
+    def store_for(session):
+        from blocksnet_agent.data_pipeline.model_store import catalog_scope
+        scope = session.state.get("_service_model_catalog_scope") or catalog_scope(
+            session.data_dir, session.meta.get("scenario_id"), session.meta.get("project_id"))
+        return Path(session.output_dir) / ".service-models", scope
+
+    def restore_entry(path, metadata):
+        import geopandas as gpd
+        from blocksnet_agent.data_pipeline.model import validate_blocks
+        from blocksnet_agent.data_pipeline.schemas import SERVICE_FIELDS, typed_frame
+        report = json.loads((path / "audit.json").read_text(encoding="utf-8"))
+        blocks = gpd.read_file(path / "data/blocks_with_services.gpkg")
+        validate_blocks(blocks)
+        blocks.attrs["service_model_readiness"] = metadata["services"]
+        blocks.attrs["service_model_valid_until"] = metadata["valid_until"]
+        frame = gpd.read_file(path / "data/services.gpkg")
+        if set(frame.columns) != set(SERVICE_FIELDS) or report["model_version"] != metadata["model_version"]:
+            raise ValueError("published audit or subject schema is inconsistent")
+        return {"path": str(path), "report": report, "matrix": None, "blocks": blocks,
+                "services": typed_frame(frame.to_dict("records"), frame.crs)}
+
     @guarded
     def build_service_model(source_key: str = "enriched_services", blocks_key: str = "blocks",
                             result_key: str = "service_model", coverage_confirmed: bool = False,
@@ -93,6 +114,9 @@ def register_service_model_tools(mcp):
                 raise ValueError("invalid section or page")
             items = ([{"service_type": key, **value} for key, value in report["services"].items()]
                      if section == "readiness" else report[section])
+            if section == "readiness":
+                from blocksnet_agent.data_pipeline.model_store import effective_readiness
+                items = [{"service_type": key, **value} for key, value in effective_readiness(report).items()]
             return {"status": report["status"], "model_version": report["model_version"],
                     "items": items[offset:offset + limit], "total": len(items),
                     "next_offset": offset + limit if offset + limit < len(items) else None}
@@ -112,11 +136,14 @@ def register_service_model_tools(mcp):
             if entry is None:
                 raise ValueError("build a model first")
             if "path" not in entry:
-                root = Path(session.output_dir) / ".service-models"
+                root, _ = store_for(session)
                 path = publish_model(root, entry["blocks"], entry["services"],
                                      entry["report"], entry["matrix"])
                 entry["path"] = str(path)
             path = Path(entry["path"])
+            from blocksnet_agent.data_pipeline.model_store import register_model
+            root, scope = store_for(session)
+            register_model(root, scope, entry["report"]["model_version"])
             token = uuid.uuid4().hex
             artifacts = Path(session.output_dir) / ".mcp-artifacts"
             artifacts.mkdir(parents=True, exist_ok=True)
@@ -131,24 +158,50 @@ def register_service_model_tools(mcp):
                 "sha256": sha256(archive_path.read_bytes()).hexdigest(), "filename": archive_path.name}
 
     @guarded
-    def open_service_model(result_key: str = "service_model", session_id: str = "default") -> dict[str, Any]:
-        """Open this session's published version in a fresh, isolated analysis session."""
+    def open_service_model(result_key: str = "service_model", session_id: str = "default",
+                           model_version: str | None = None) -> dict[str, Any]:
+        """Open a published version in a fresh session, including after server restart.
+
+        Supply model_version from list_service_models to restore the version in
+        the same data/scenario/project context. Report, full enrichment input and
+        documents are recovered for further work; no caller cache is replaced.
+        """
+        from blocksnet_agent.data_pipeline.model_store import resolve_model, effective_readiness
         session = session_for(session_id)
         with lock(session):
             entry = session.state.get("_service_models", {}).get(result_key, {})
-            if "path" not in entry:
+            if model_version is None and "path" not in entry:
                 raise ValueError("publish this model first")
-            path = Path(entry["path"])
-            metadata = json.loads((path / "metadata.json").read_text(encoding="utf-8"))
-            for relative, expected in metadata["files"].items():
-                file = (path / relative).resolve()
-                if not file.is_relative_to(path.resolve()) or sha256(file.read_bytes()).hexdigest() != expected:
-                    raise ValueError("published model checksum mismatch")
+            version = model_version or entry["report"]["model_version"]
+            root, scope = store_for(session)
+            path, metadata = resolve_model(root, scope, version)
+            restored = restore_entry(path, metadata)
             child = get_session_store().get_or_create("model-" + uuid.uuid4().hex,
                         scenario_id=session.meta.get("scenario_id"), project_id=session.meta.get("project_id"),
                         data_dir=path / "data", output_dir=session.output_dir)
+            # Fixed keys keep recovery independent of caller-controlled result names.
+            child.state.update(service_model=restored["blocks"], service_model_services=restored["services"],
+                               _service_models={"service_model": restored}, _service_model_catalog_scope=scope)
+            from blocksnet_agent.data_pipeline.schemas import typed_frame
+            import geopandas as gpd
+            audit = restored["report"]
+            source = audit["input_services"]
+            crs = audit.get("input_services_crs") or source.get("crs", {}).get("properties", {}).get("name", "EPSG:4326")
+            raw = gpd.GeoDataFrame.from_features(source["features"], crs=crs) if source["features"] else None
+            child.state["enriched_services_restored"] = typed_frame(raw.to_dict("records") if raw is not None else [], crs)
+            child.state["_service_enrichment_reports"] = {"enriched_services_restored": audit["enrichment"]}
+            child.state["_service_documents"] = audit["enrichment"]["documents"]
         return {"status": "ok", "session_id": child.session_id, "model_version": metadata["model_version"],
-                "readiness": metadata["services"]}
+                "readiness": effective_readiness(metadata), "result_key": "service_model",
+                "enrichment_source_key": "enriched_services_restored"}
 
-    for fn in (build_service_model, get_service_model_report, publish_service_model, open_service_model):
+    @guarded
+    def list_service_models(offset: int = 0, limit: int = 100, session_id: str = "default") -> dict[str, Any]:
+        """List durable versions in this data/scenario/project context after restart."""
+        from blocksnet_agent.data_pipeline.model_store import list_models
+        session = session_for(session_id)
+        root, scope = store_for(session)
+        return {"status": "ok", **list_models(root, scope, offset, limit)}
+
+    for fn in (build_service_model, get_service_model_report, publish_service_model, open_service_model, list_service_models):
         mcp.add_tool(fn)
