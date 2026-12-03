@@ -545,6 +545,8 @@ def _build_server() -> FastMCP:
     mcp_instance = FastMCP("blocksnet")
     _register_catalog_tools(mcp_instance)
     _register_session_tools(mcp_instance)
+    from blocksnet_mcp.data_pipeline import register_data_pipeline_tools
+    register_data_pipeline_tools(mcp_instance)
     settings = get_mcp_settings()
     if settings.enable_agent_tool:
         _register_agent_tool(mcp_instance)

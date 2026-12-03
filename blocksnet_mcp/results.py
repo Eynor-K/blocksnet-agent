@@ -110,7 +110,7 @@ def export_result(state: dict[str, Any], key: str, output_dir: Path) -> dict[str
             if col != layer.geometry.name and layer[col].dtype == "object":
                 layer[col] = layer[col].map(lambda x: x if x is None or isinstance(x, (str, int, float, bool)) else str(x))
         path = directory / (token + ".gpkg")
-        if "block_id" not in layer.columns:
+        if "block_id" not in layer.columns and "service_id" not in layer.columns:
             layer["block_id"] = layer.index.astype(str)
         layer.to_file(path, driver="GPKG", index=False)
         mime = "application/geopackage+sqlite3"

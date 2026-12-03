@@ -1,0 +1,1554 @@
+{
+  "snapshot_date": "2026-12-03",
+  "inputs": [
+    {
+      "filename": "ЦМУТ_Сервисы.xlsx",
+      "sha256": "89c007dd2c6304869e6e7a708b1ca731c6cae2b0e591bc345f6cff80d66af7ab"
+    },
+    {
+      "filename": "Сбор данных, распределение (2026, осень) (1).xlsx",
+      "sha256": "08ce8f5f57256cd2bcb6b0dfc93e5793c12170e46c19379461d8c37b78a65aed"
+    },
+    {
+      "filename": "26_сбор данных_магистратура_1.xlsx",
+      "sha256": "8d22361ebc8a6bdee1b05bcc12e51a8094246f34da826fb9b28c753a3735e742"
+    },
+    {
+      "filename": "social-infra-capacity-enricher.zip",
+      "sha256": "6c901b95806ecad4939cc4588c4ba92f0deef49b6a2c3a78442a21b0bb263c64"
+    }
+  ],
+  "services_source": {
+    "filename": "Сбор данных, распределение (2026, осень) (1).xlsx",
+    "sheet": "Утверждённый список сервисов - ",
+    "rules_status": "source_requirements_not_implemented_eligibility"
+  },
+  "services": [
+    {
+      "source_row": 5,
+      "ordinal": 1,
+      "name": "bus_station",
+      "label": "Автовокзал",
+      "collection_rule": "Объединить автовокзалы и автостанции (если будут) в один слой.",
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 6,
+      "ordinal": 2,
+      "name": "fuel",
+      "label": "Автозаправочная станция",
+      "collection_rule": "Включать действующие автозаправочные станции. Одна АЗС = один объект.",
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 7,
+      "ordinal": 3,
+      "name": "pharmacy",
+      "label": "Аптека",
+      "collection_rule": "Включать аптеки и аптечные пункты в один слой.",
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 8,
+      "ordinal": 4,
+      "name": "hospital",
+      "label": "Больница",
+      "collection_rule": "Рекомендуется добавить логический атрибут is_children: для детских больниц указывать значение true.",
+      "capacity_requirement": "Да"
+    },
+    {
+      "source_row": 9,
+      "ordinal": 5,
+      "name": "subway",
+      "label": "Вход-выход метро",
+      "collection_rule": "Включать станции метро и все их отдельные входы/выходы. Каждую станцию учитывать как самостоятельный объект, каждый вход/выход — как отдельный объект.",
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 10,
+      "ordinal": 6,
+      "name": "kindergarten",
+      "label": "Детский сад",
+      "collection_rule": "Включать только государственные детские сады. Частные учреждения не учитывать.",
+      "capacity_requirement": "Да"
+    },
+    {
+      "source_row": 11,
+      "ordinal": 7,
+      "name": "train_station",
+      "label": "Железнодорожная станция",
+      "collection_rule": "Включать железнодорожные станции, расположенные в административных границах Санкт-Петербурга.",
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 12,
+      "ordinal": 8,
+      "name": "train_building",
+      "label": "Железнодорожный вокзал",
+      "collection_rule": "Включать действующие пассажирские вокзалы. Платформы, входы, кассы и отдельные помещения вокзала не учитывать как самостоятельные вокзалы.",
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 13,
+      "ordinal": 9,
+      "name": "museum",
+      "label": "Музей",
+      "collection_rule": "Включать только государственные музеи. Частные музеи и развлекательные экспозиции не учитывать. Критерий включения — статус учреждения.",
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 14,
+      "ordinal": 10,
+      "name": "bus_stop",
+      "label": "Остановка наземного общественного транспорта",
+      "collection_rule": "Включать автобусные-троллейбусные и трамвайные остановки. Указывать обслуживающие виды транспорта в атрибутах.",
+      "capacity_requirement": "Нет "
+    },
+    {
+      "source_row": 15,
+      "ordinal": 11,
+      "name": "park",
+      "label": "Парк (полигон)",
+      "collection_rule": null,
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 16,
+      "ordinal": 12,
+      "name": "parking",
+      "label": "Парковка (полигон)",
+      "collection_rule": "Включать парковочные зоны (не отдельные машиноместа!) при торговых центрах и крупных магазинах. Парковки вдоль улиц не учитывать.",
+      "capacity_requirement": "По возможности - да"
+    },
+    {
+      "source_row": 17,
+      "ordinal": 13,
+      "name": "fire_station",
+      "label": "Пожарная станция",
+      "collection_rule": null,
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 18,
+      "ordinal": 14,
+      "name": "polyclinic",
+      "label": "Поликлиника",
+      "collection_rule": "Рекомендуется добавить логический атрибут is_children: для детских поликлиник указывать значение true.",
+      "capacity_requirement": "Да"
+    },
+    {
+      "source_row": 19,
+      "ordinal": 15,
+      "name": "police",
+      "label": "Полицейский участок",
+      "collection_rule": null,
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 20,
+      "ordinal": 16,
+      "name": "pier",
+      "label": "Причал",
+      "collection_rule": "Включать причалы, используемые для посадки и высадки пассажиров экскурсионных судов на реках и каналах.",
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 21,
+      "ordinal": 17,
+      "name": "post_office",
+      "label": "Почтовое отделение",
+      "collection_rule": null,
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 22,
+      "ordinal": 18,
+      "name": "supermarket",
+      "label": "Продуктовый магазин",
+      "collection_rule": "Включать сетевые и несетевые продуктовые магазины, в том числе небольшие магазины у дома, круглосуточные магазины, супермаркеты и гипермаркеты.",
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 23,
+      "ordinal": 19,
+      "name": "theatre",
+      "label": "Театр",
+      "collection_rule": "Включать только государственные театры. Критерий включения — статус учреждения.",
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 24,
+      "ordinal": 20,
+      "name": "college",
+      "label": "Учреждение среднего профессионального образования",
+      "collection_rule": "Включать только государственные учреждения. Частные учреждения не учитывать.",
+      "capacity_requirement": "Да"
+    },
+    {
+      "source_row": 25,
+      "ordinal": 21,
+      "name": "university",
+      "label": "Учреждения высшего профессионального образования",
+      "collection_rule": "Включать только государственные учреждения. Частные учреждения не учитывать.",
+      "capacity_requirement": "Да"
+    },
+    {
+      "source_row": 26,
+      "ordinal": 22,
+      "name": "school",
+      "label": "Школа",
+      "collection_rule": "Включать только государственные учреждения. Частные учреждения не учитывать.",
+      "capacity_requirement": "Да"
+    },
+    {
+      "source_row": 30,
+      "ordinal": 23,
+      "name": "religion",
+      "label": "Религиозный объект",
+      "collection_rule": "Добавить и заполнить атрибут name типа String",
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 31,
+      "ordinal": 24,
+      "name": "emergency",
+      "label": "Станция скорой медицинской помощи",
+      "collection_rule": null,
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 32,
+      "ordinal": 25,
+      "name": "circus",
+      "label": "Цирк",
+      "collection_rule": null,
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 33,
+      "ordinal": 26,
+      "name": "zoo",
+      "label": "Зоопарк (полигон)",
+      "collection_rule": "Только крупные, контактные не включаем",
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 34,
+      "ordinal": 27,
+      "name": "mfz",
+      "label": "Многофункциональный центр предоставления государственных и муниципальных услуг",
+      "collection_rule": null,
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 35,
+      "ordinal": 28,
+      "name": "cafe",
+      "label": "Кафе ",
+      "collection_rule": null,
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 36,
+      "ordinal": 29,
+      "name": "restaurant",
+      "label": "Ресторан",
+      "collection_rule": null,
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 37,
+      "ordinal": 30,
+      "name": "bakery",
+      "label": "Булочная",
+      "collection_rule": null,
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 38,
+      "ordinal": 31,
+      "name": "swimming_pool",
+      "label": "Бассейн",
+      "collection_rule": "Самостоятельным объектом и при наличии дорожек в спортивных центрах (спортивные дорожки). Детские лягушатники и бассейны в отелях не включаем",
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 39,
+      "ordinal": 32,
+      "name": "sport_centre",
+      "label": "Спортивный центр",
+      "collection_rule": "Крупные спортивные центры, без мелких студий ",
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 40,
+      "ordinal": 33,
+      "name": "stadium",
+      "label": "Стадион",
+      "collection_rule": "самостоятельный объект - капитальное строение, не площадка",
+      "capacity_requirement": "Да"
+    },
+    {
+      "source_row": 41,
+      "ordinal": 34,
+      "name": "dog_park",
+      "label": "Площадка для выгула собак (полигон)",
+      "collection_rule": null,
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 42,
+      "ordinal": 35,
+      "name": "veterinary",
+      "label": "Ветеринарная клиника",
+      "collection_rule": null,
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 43,
+      "ordinal": 36,
+      "name": "cemetery",
+      "label": "Кладбище (полигон)",
+      "collection_rule": null,
+      "capacity_requirement": "Нет"
+    },
+    {
+      "source_row": 44,
+      "ordinal": 37,
+      "name": "mall",
+      "label": "Торгово-развлекательный центр",
+      "collection_rule": null,
+      "capacity_requirement": "Нет"
+    }
+  ],
+  "cmut_catalog": [
+    {
+      "source_row": 4,
+      "name": "forest",
+      "source_category_code": null,
+      "label": "Лес",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "landuse=forest\nnatural=wood",
+      "quality_note": "ничего нет\nотмечены кроны вобще всех даже одиноких деревьев"
+    },
+    {
+      "source_row": 5,
+      "name": "embankment",
+      "source_category_code": null,
+      "label": "Набережная",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "-",
+      "quality_note": null
+    },
+    {
+      "source_row": 6,
+      "name": "beach",
+      "source_category_code": null,
+      "label": "Пляж",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "leisure=beach_resort",
+      "quality_note": "данных нет"
+    },
+    {
+      "source_row": 7,
+      "name": "oopt",
+      "source_category_code": null,
+      "label": "ООПТ",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "boundary=protected_area",
+      "quality_note": "не только природные"
+    },
+    {
+      "source_row": 8,
+      "name": "reserve",
+      "source_category_code": null,
+      "label": "Заповедник",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "leisure=nature_reserve",
+      "quality_note": "считается устаревшим"
+    },
+    {
+      "source_row": 9,
+      "name": "park",
+      "source_category_code": null,
+      "label": "Парк",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "leisure=park",
+      "quality_note": "все вместе"
+    },
+    {
+      "source_row": 10,
+      "name": "botanical_garden",
+      "source_category_code": null,
+      "label": "Ботанический сад",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "garden:type = botanical",
+      "quality_note": "мало данных"
+    },
+    {
+      "source_row": 11,
+      "name": "emergency",
+      "source_category_code": 39.0,
+      "label": "Станция скорой медицинской помощи",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "emergency=ambulance_station",
+      "quality_note": null
+    },
+    {
+      "source_row": 12,
+      "name": "trauma",
+      "source_category_code": 40.0,
+      "label": "Травматологический пункт",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "healthcare=trauma_centre",
+      "quality_note": "нет данных"
+    },
+    {
+      "source_row": 13,
+      "name": "polyclinic",
+      "source_category_code": 28.0,
+      "label": "Поликлиника (+ ФАП, детская)",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=clinic",
+      "quality_note": "все амбулаторное лечение здесь и частное тоже"
+    },
+    {
+      "source_row": 14,
+      "name": "dentist",
+      "source_category_code": 30.0,
+      "label": "Стоматологическая клиника",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=dentist",
+      "quality_note": null
+    },
+    {
+      "source_row": 15,
+      "name": "women_clinic",
+      "source_category_code": 32.0,
+      "label": "Женская консультация",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "-",
+      "quality_note": "искать в клиниках"
+    },
+    {
+      "source_row": 16,
+      "name": "rehabilitation",
+      "source_category_code": 33.0,
+      "label": "Реабилитационный сервис",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": null,
+      "quality_note": "искать в клиниках"
+    },
+    {
+      "source_row": 17,
+      "name": "mortuary",
+      "source_category_code": 41.0,
+      "label": "Морг",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=mortuary",
+      "quality_note": null
+    },
+    {
+      "source_row": 18,
+      "name": "dispensary",
+      "source_category_code": 42.0,
+      "label": "Диспансер",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": null,
+      "quality_note": "искать в клиниках"
+    },
+    {
+      "source_row": 19,
+      "name": "pharmacy",
+      "source_category_code": 34.0,
+      "label": "Аптека",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=pharmacy",
+      "quality_note": null
+    },
+    {
+      "source_row": 20,
+      "name": "hospital",
+      "source_category_code": 35.0,
+      "label": "Больница (+ детская)",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=hospital",
+      "quality_note": null
+    },
+    {
+      "source_row": 21,
+      "name": "roddom",
+      "source_category_code": 36.0,
+      "label": "Роддом",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "healthcare=birthing_centre",
+      "quality_note": "не везде отмечены"
+    },
+    {
+      "source_row": 22,
+      "name": "sanatorium",
+      "source_category_code": 143.0,
+      "label": "Санаторий",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "leisure=resort",
+      "quality_note": "вместе с базами отдыха"
+    },
+    {
+      "source_row": 23,
+      "name": "circus",
+      "source_category_code": null,
+      "label": "Цирк",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": null,
+      "quality_note": "забрать из театров"
+    },
+    {
+      "source_row": 24,
+      "name": "zoo",
+      "source_category_code": null,
+      "label": "Зоопарк",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "tourism=zoo",
+      "quality_note": "контактные зоопарки и кафе с животными тоже тут "
+    },
+    {
+      "source_row": 25,
+      "name": "historic",
+      "source_category_code": 113.0,
+      "label": "Памятник",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "historic=memorial\nhistoric=monument",
+      "quality_note": null
+    },
+    {
+      "source_row": 26,
+      "name": "boilerhouse",
+      "source_category_code": null,
+      "label": "Котельная",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": null,
+      "quality_note": "все вместе с электростанциями"
+    },
+    {
+      "source_row": 27,
+      "name": "thermal_pp",
+      "source_category_code": null,
+      "label": "Теплоэлектроцентраль",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": null,
+      "quality_note": null
+    },
+    {
+      "source_row": 28,
+      "name": "nuclear_pp",
+      "source_category_code": null,
+      "label": "Атомная электростанция",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "power=plant",
+      "quality_note": "все вместе и котельные здесь же"
+    },
+    {
+      "source_row": 29,
+      "name": "hydroelectric_pp",
+      "source_category_code": null,
+      "label": "гидроэлектростанция",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": null,
+      "quality_note": null
+    },
+    {
+      "source_row": 30,
+      "name": "heat_pp",
+      "source_category_code": null,
+      "label": "Тепловая электростанция",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "industrial=heating_station",
+      "quality_note": null
+    },
+    {
+      "source_row": 31,
+      "name": "substation",
+      "source_category_code": null,
+      "label": "Трансформаторная подстанция",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "power=substation",
+      "quality_note": null
+    },
+    {
+      "source_row": 32,
+      "name": "renewable",
+      "source_category_code": null,
+      "label": "Возобновляемая электроэнергия (солнечная панель, ветрогенератор)",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "power=plant",
+      "quality_note": "все вместе и котельные здесь же"
+    },
+    {
+      "source_row": 33,
+      "name": "water_works",
+      "source_category_code": null,
+      "label": "Водозаборное сооружение",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "man_made=water_works",
+      "quality_note": "единичные случаи"
+    },
+    {
+      "source_row": 34,
+      "name": "pumping_station",
+      "source_category_code": null,
+      "label": "Насосная станция",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "man_made=pumping_station",
+      "quality_note": "единичные случаи"
+    },
+    {
+      "source_row": 35,
+      "name": "wastewater_plant",
+      "source_category_code": null,
+      "label": "Очистное сооружение",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "man_made=wastewater_plant",
+      "quality_note": null
+    },
+    {
+      "source_row": 36,
+      "name": "cell_tower",
+      "source_category_code": null,
+      "label": "Вышка связи",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "man_made=communications_tower",
+      "quality_note": "нет данных"
+    },
+    {
+      "source_row": 37,
+      "name": "gas_station",
+      "source_category_code": null,
+      "label": "Газораспределительная станция",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "man_made=gasometer",
+      "quality_note": "нет данных"
+    },
+    {
+      "source_row": 38,
+      "name": "orphanage",
+      "source_category_code": 46.0,
+      "label": "Детский дом-интернат",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "social_facility=group_home",
+      "quality_note": "попадаются дома престарелых"
+    },
+    {
+      "source_row": 39,
+      "name": "nursing_home",
+      "source_category_code": 44.0,
+      "label": "Дом престарелых",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "social_facility=nursing_home",
+      "quality_note": "нет данных"
+    },
+    {
+      "source_row": 40,
+      "name": "ambulatory_care",
+      "source_category_code": null,
+      "label": "Комплексный центр социального обслуживания населения",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "social_facility=ambulatory_care",
+      "quality_note": "нет данных"
+    },
+    {
+      "source_row": 41,
+      "name": "recruitment",
+      "source_category_code": 45.0,
+      "label": "Центр занятости населения",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "government=recruitment",
+      "quality_note": null
+    },
+    {
+      "source_row": 42,
+      "name": "mfz",
+      "source_category_code": 47.0,
+      "label": "Многофункциональный центр предоставления государственных и муниципальных услуг",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "government=public_service",
+      "quality_note": null
+    },
+    {
+      "source_row": 43,
+      "name": "register_office",
+      "source_category_code": null,
+      "label": "ЗАГС",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "government = register_office",
+      "quality_note": null
+    },
+    {
+      "source_row": 44,
+      "name": "kindergarten",
+      "source_category_code": 21.0,
+      "label": "Детский сад",
+      "capacity_note": "вручную",
+      "geometry": "точка",
+      "osm_tags": "amenity=kindergarten",
+      "quality_note": null
+    },
+    {
+      "source_row": 45,
+      "name": "school",
+      "source_category_code": 22.0,
+      "label": "Школа",
+      "capacity_note": "вручную",
+      "geometry": "точка",
+      "osm_tags": "amenity=school",
+      "quality_note": null
+    },
+    {
+      "source_row": 46,
+      "name": "college",
+      "source_category_code": 26.0,
+      "label": "Учреждение среднего профессионального образования",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=college",
+      "quality_note": null
+    },
+    {
+      "source_row": 47,
+      "name": "university",
+      "source_category_code": 27.0,
+      "label": "Учреждения высшего профессионального образования",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=university",
+      "quality_note": null
+    },
+    {
+      "source_row": 48,
+      "name": "extra_education",
+      "source_category_code": 23.0,
+      "label": "Дополнительное образование детей (языковая, искусств,спортивная школы)",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=language_school\namenity=music_school",
+      "quality_note": null
+    },
+    {
+      "source_row": 49,
+      "name": "cafe",
+      "source_category_code": 61.0,
+      "label": "Кафе ",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=cafe",
+      "quality_note": null
+    },
+    {
+      "source_row": 50,
+      "name": "restaurant",
+      "source_category_code": 62.0,
+      "label": "Ресторан",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=restaurant",
+      "quality_note": null
+    },
+    {
+      "source_row": 51,
+      "name": "bar",
+      "source_category_code": 63.0,
+      "label": "Бар",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=bar",
+      "quality_note": null
+    },
+    {
+      "source_row": 52,
+      "name": "bakery",
+      "source_category_code": 65.0,
+      "label": "Булочная",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "shop=bakery",
+      "quality_note": null
+    },
+    {
+      "source_row": 53,
+      "name": "supermarket",
+      "source_category_code": 89.0,
+      "label": "Супермаркет",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "shop=supermarket",
+      "quality_note": null
+    },
+    {
+      "source_row": 54,
+      "name": "convenience",
+      "source_category_code": 90.0,
+      "label": "Продукты (магазин у дома)",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "shop=convenience",
+      "quality_note": null
+    },
+    {
+      "source_row": 55,
+      "name": "swimming_pool",
+      "source_category_code": 67.0,
+      "label": "Бассейн",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "leisure=swimming_pool",
+      "quality_note": "много частных бассейнов"
+    },
+    {
+      "source_row": 56,
+      "name": "sport_centre",
+      "source_category_code": 68.0,
+      "label": "Спортивный зал",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "leisure=sports_centre",
+      "quality_note": null
+    },
+    {
+      "source_row": 57,
+      "name": "stadium",
+      "source_category_code": 59.0,
+      "label": "Стадион",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "leisure=stadium",
+      "quality_note": null
+    },
+    {
+      "source_row": 58,
+      "name": "dog_park",
+      "source_category_code": null,
+      "label": "Площадка для выгула собак",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "leisure=dog_park",
+      "quality_note": "приемлемо"
+    },
+    {
+      "source_row": 59,
+      "name": "veterinary",
+      "source_category_code": 107.0,
+      "label": "Ветеринарная клиника",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=veterinary",
+      "quality_note": null
+    },
+    {
+      "source_row": 60,
+      "name": "shop_pets",
+      "source_category_code": 108.0,
+      "label": "Зоомагазин",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "shop=pet",
+      "quality_note": null
+    },
+    {
+      "source_row": 61,
+      "name": "animal_shelter",
+      "source_category_code": null,
+      "label": "Приют для животных",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=animal_shelter",
+      "quality_note": "приемлемо"
+    },
+    {
+      "source_row": 62,
+      "name": "cemetery",
+      "source_category_code": null,
+      "label": "Кладбище",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "landuse=cemetery",
+      "quality_note": null
+    },
+    {
+      "source_row": 63,
+      "name": "crematorium",
+      "source_category_code": null,
+      "label": "Крематорий",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=crematorium",
+      "quality_note": null
+    },
+    {
+      "source_row": 64,
+      "name": "parking",
+      "source_category_code": null,
+      "label": "Парковка",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "amenity=parking",
+      "quality_note": "все вместе: и открытый и закрытый"
+    },
+    {
+      "source_row": 65,
+      "name": "train_building",
+      "source_category_code": 81.0,
+      "label": "Железнодорожный вокзал",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "building=train_station",
+      "quality_note": "попадают станции метро"
+    },
+    {
+      "source_row": 66,
+      "name": "train_station",
+      "source_category_code": null,
+      "label": "Железнодорожная станция",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "railway=station",
+      "quality_note": "дублируют станции на вокзалах"
+    },
+    {
+      "source_row": 67,
+      "name": "airport",
+      "source_category_code": null,
+      "label": "Аэропорт (международный+местного значения)",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "aeroway=aerodrome",
+      "quality_note": "и международные и местные и малая авиация - надо разделять в атрибутах"
+    },
+    {
+      "source_row": 68,
+      "name": "fuel",
+      "source_category_code": null,
+      "label": "Автозаправочная станция",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=fuel",
+      "quality_note": null
+    },
+    {
+      "source_row": 69,
+      "name": "bus_station",
+      "source_category_code": 86.0,
+      "label": "Автовокзал",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=bus_station",
+      "quality_note": "попадают стоянки городских автобусов и места экскурсионных автобусов"
+    },
+    {
+      "source_row": 70,
+      "name": "port",
+      "source_category_code": null,
+      "label": "Порт",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "port=*",
+      "quality_note": "не все"
+    },
+    {
+      "source_row": 71,
+      "name": "pier",
+      "source_category_code": null,
+      "label": "пирс",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "man_made=pier",
+      "quality_note": null
+    },
+    {
+      "source_row": 72,
+      "name": "subway",
+      "source_category_code": 88.0,
+      "label": "Выход метро",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "railway=subway_entrance",
+      "quality_note": "отмечены все выходы и входы"
+    },
+    {
+      "source_row": 73,
+      "name": "bus_stop",
+      "source_category_code": null,
+      "label": "Остановка наземного общественного транспорта",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "highway=bus_stop",
+      "quality_note": "автобусная остановка"
+    },
+    {
+      "source_row": 74,
+      "name": "mall",
+      "source_category_code": 57.0,
+      "label": "Торгово-развлекательный центр",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "shop=mall",
+      "quality_note": null
+    },
+    {
+      "source_row": 75,
+      "name": "marketplace",
+      "source_category_code": 91.0,
+      "label": "Рынок",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=marketplace",
+      "quality_note": "и оптовые рынки и продуктовые и фуд-корты"
+    },
+    {
+      "source_row": 76,
+      "name": "houseware",
+      "source_category_code": 92.0,
+      "label": "Хозяйственные товары",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "shop=houseware",
+      "quality_note": "не все"
+    },
+    {
+      "source_row": 77,
+      "name": "electronic",
+      "source_category_code": 94.0,
+      "label": "Бытовая техника",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "shop=electronics\nshop=electrical",
+      "quality_note": "приемлемо"
+    },
+    {
+      "source_row": 78,
+      "name": "books",
+      "source_category_code": 95.0,
+      "label": "Книжный магазин",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "shop=books",
+      "quality_note": null
+    },
+    {
+      "source_row": 79,
+      "name": "clothes",
+      "source_category_code": 93.0,
+      "label": "Одежда и обувь",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "shop=shoes\nshop=clothes",
+      "quality_note": null
+    },
+    {
+      "source_row": 80,
+      "name": "shop_sport",
+      "source_category_code": 97.0,
+      "label": "Спорттовары",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "shop=sports",
+      "quality_note": null
+    },
+    {
+      "source_row": 81,
+      "name": "library",
+      "source_category_code": 48.0,
+      "label": "Библиотека",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=library",
+      "quality_note": null
+    },
+    {
+      "source_row": 82,
+      "name": "museum",
+      "source_category_code": 50.0,
+      "label": "Музей",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "tourism=museum",
+      "quality_note": "все масштабы музеев вместе"
+    },
+    {
+      "source_row": 83,
+      "name": "theatre",
+      "source_category_code": 51.0,
+      "label": "Театр",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=theatre",
+      "quality_note": "театральные студии и цирк тоже здесь"
+    },
+    {
+      "source_row": 84,
+      "name": "community_centre",
+      "source_category_code": 49.0,
+      "label": "Дворец культуры",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=community_centre",
+      "quality_note": "большое количество подростко-молодежных центров и центров творчества"
+    },
+    {
+      "source_row": 85,
+      "name": "cinema",
+      "source_category_code": 56.0,
+      "label": "Кинотеатр",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=cinema",
+      "quality_note": null
+    },
+    {
+      "source_row": 86,
+      "name": "pitch",
+      "source_category_code": null,
+      "label": "Спортивная площадка",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "leisure=pitch",
+      "quality_note": null
+    },
+    {
+      "source_row": 87,
+      "name": "ice_rink",
+      "source_category_code": 60.0,
+      "label": "Ледовая арена",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "leisure=ice_rink",
+      "quality_note": "все места где заливают каток - НЕ АРЕНЫ"
+    },
+    {
+      "source_row": 88,
+      "name": "playground",
+      "source_category_code": null,
+      "label": "Детская площадка",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "leisure=playground",
+      "quality_note": null
+    },
+    {
+      "source_row": 89,
+      "name": "skateboard",
+      "source_category_code": null,
+      "label": "Скейт-парк",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "sport=skateboard",
+      "quality_note": "не все места, отмечены элементы"
+    },
+    {
+      "source_row": 90,
+      "name": "golf",
+      "source_category_code": null,
+      "label": "Поле для гольфа",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "leisure=golf_course",
+      "quality_note": null
+    },
+    {
+      "source_row": 91,
+      "name": "theme_park",
+      "source_category_code": null,
+      "label": "Парк аттракционов",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "tourism=theme_park",
+      "quality_note": "попадают аттракционы в торговых центрах"
+    },
+    {
+      "source_row": 92,
+      "name": "water_park",
+      "source_category_code": 58.0,
+      "label": "Аквапарк",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "leisure=water_park",
+      "quality_note": "мало"
+    },
+    {
+      "source_row": 93,
+      "name": "stable",
+      "source_category_code": null,
+      "label": "Конюшня",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "building=stable",
+      "quality_note": null
+    },
+    {
+      "source_row": 94,
+      "name": "prison",
+      "source_category_code": null,
+      "label": "Исправительная колония",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=prison",
+      "quality_note": "и следственные изоляторы"
+    },
+    {
+      "source_row": 95,
+      "name": "police",
+      "source_category_code": 78.0,
+      "label": "Полицейский участок",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=police",
+      "quality_note": "и фсб и гибдд"
+    },
+    {
+      "source_row": 96,
+      "name": "fire_station",
+      "source_category_code": 79.0,
+      "label": "Пожарная станция",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=fire_station",
+      "quality_note": null
+    },
+    {
+      "source_row": 97,
+      "name": "post_office",
+      "source_category_code": 98.0,
+      "label": "Почтовое отделение",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=post_office",
+      "quality_note": "очень много СДЕКа"
+    },
+    {
+      "source_row": 98,
+      "name": "outpost",
+      "source_category_code": 99.0,
+      "label": "Пункт выдачи",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "shop=outpost",
+      "quality_note": null
+    },
+    {
+      "source_row": 99,
+      "name": "bank",
+      "source_category_code": 100.0,
+      "label": "Отделение банка",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=bank",
+      "quality_note": null
+    },
+    {
+      "source_row": 100,
+      "name": "lawyer",
+      "source_category_code": 102.0,
+      "label": "Юридические услуги",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "office=lawyer",
+      "quality_note": "Адвокаты, юристы, нотариусы вместе"
+    },
+    {
+      "source_row": 101,
+      "name": "household",
+      "source_category_code": null,
+      "label": "Бытовые услуги",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "shop=dry_cleaning\nshop=laundry\nshop=shoe_repair\ncraft=tailor, shop=tailor",
+      "quality_note": null
+    },
+    {
+      "source_row": 102,
+      "name": "hairdresser",
+      "source_category_code": 104.0,
+      "label": "Парикмахерская",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "shop=hairdresser",
+      "quality_note": null
+    },
+    {
+      "source_row": 103,
+      "name": "beauty",
+      "source_category_code": 105.0,
+      "label": "Салон красоты",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "shop=beauty",
+      "quality_note": null
+    },
+    {
+      "source_row": 104,
+      "name": "public_bath",
+      "source_category_code": 106.0,
+      "label": "Общественная баня",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=public_bath",
+      "quality_note": "нет данных"
+    },
+    {
+      "source_row": 105,
+      "name": "hotel",
+      "source_category_code": 110.0,
+      "label": "Гостиница",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "tourism=hotel",
+      "quality_note": null
+    },
+    {
+      "source_row": 106,
+      "name": "hostel",
+      "source_category_code": 111.0,
+      "label": "Хостел",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "tourism=hostel",
+      "quality_note": null
+    },
+    {
+      "source_row": 107,
+      "name": "camp",
+      "source_category_code": 112.0,
+      "label": "База отдыха",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "leisure=resort",
+      "quality_note": "вместе с санаториями"
+    },
+    {
+      "source_row": 108,
+      "name": "religion",
+      "source_category_code": 114.0,
+      "label": "Религиозный объект",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=place_of_worship",
+      "quality_note": "все виды религии"
+    },
+    {
+      "source_row": 109,
+      "name": "monastery",
+      "source_category_code": null,
+      "label": "Монастырь",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "amenity=monastery",
+      "quality_note": null
+    },
+    {
+      "source_row": 110,
+      "name": "landfill",
+      "source_category_code": null,
+      "label": "Полигон ТБО",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "landuse=landfill",
+      "quality_note": "очень много стихийных свалок и контейнерных площадок, НЕ ПОЛИГОНЫ ТБО"
+    },
+    {
+      "source_row": 111,
+      "name": "warehouse",
+      "source_category_code": null,
+      "label": "Склад",
+      "capacity_note": null,
+      "geometry": "точка",
+      "osm_tags": "warehouse=*",
+      "quality_note": "и большие и маленькие"
+    },
+    {
+      "source_row": 112,
+      "name": "farmland",
+      "source_category_code": null,
+      "label": "сельскохозяйственное поле",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "landuse=farmland",
+      "quality_note": "попадают ботанические сады и маленькие огороды"
+    },
+    {
+      "source_row": 113,
+      "name": "engineering",
+      "source_category_code": null,
+      "label": "объект машиностроения",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": null,
+      "quality_note": null
+    },
+    {
+      "source_row": 114,
+      "name": "metallurgy",
+      "source_category_code": null,
+      "label": "объект металлургии",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": null,
+      "quality_note": null
+    },
+    {
+      "source_row": 115,
+      "name": "chemical",
+      "source_category_code": null,
+      "label": "объект химической промышленности",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": null,
+      "quality_note": null
+    },
+    {
+      "source_row": 116,
+      "name": "food_industry",
+      "source_category_code": null,
+      "label": "объект пищевой промышленности",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": null,
+      "quality_note": null
+    },
+    {
+      "source_row": 117,
+      "name": "light_industry",
+      "source_category_code": null,
+      "label": "объект легкой промышленности",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "landuse=industrial",
+      "quality_note": "без классификации, геометрия накладывается, попадают склады и транспортные депо"
+    },
+    {
+      "source_row": 118,
+      "name": "energy",
+      "source_category_code": null,
+      "label": "объект энергетики и топливной промышленности",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": "man_made = works",
+      "quality_note": null
+    },
+    {
+      "source_row": 119,
+      "name": "construction",
+      "source_category_code": null,
+      "label": "объект строительной промышленности",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": null,
+      "quality_note": null
+    },
+    {
+      "source_row": 120,
+      "name": "woodworking",
+      "source_category_code": null,
+      "label": "объект деревообрабатывающей и целлюлозно-бумажной промышленности",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": null,
+      "quality_note": null
+    },
+    {
+      "source_row": 121,
+      "name": "electronics_industry",
+      "source_category_code": null,
+      "label": "объект электроники и высоких технологий",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": null,
+      "quality_note": null
+    },
+    {
+      "source_row": 122,
+      "name": "agricultural_services",
+      "source_category_code": null,
+      "label": "объект сельскохозяйственных сервисов",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": null,
+      "quality_note": null
+    },
+    {
+      "source_row": 123,
+      "name": "extractive",
+      "source_category_code": null,
+      "label": "объект добывающей промышленности",
+      "capacity_note": null,
+      "geometry": "полигон",
+      "osm_tags": null,
+      "quality_note": null
+    }
+  ],
+  "skill_files": [
+    {
+      "filename": "social-infra-capacity-enricher/SKILL.md",
+      "sha256": "d8be7291c9e015494877bf9e4ebc1dd8022c3d92bddb3d99ff45eddcb124fc48"
+    },
+    {
+      "filename": "social-infra-capacity-enricher/examples/spb_semenovsky_data.csv",
+      "sha256": "c8f58676bd09d83bc6b610048ffe478d7b057bcd20e2564725aabc30b94d486d"
+    },
+    {
+      "filename": "social-infra-capacity-enricher/examples/spb_svetlanovskoe_data.csv",
+      "sha256": "6ef619c81c0bd1b4b63605da5f82a2bc7dd3aad1b816ce82d230b7761ae650a7"
+    },
+    {
+      "filename": "social-infra-capacity-enricher/references/estimation_heuristics.md",
+      "sha256": "a448ec59471a73849d6fdfd077088bd6ce67f19a74fdefa27d81cfe60e9d7b14"
+    },
+    {
+      "filename": "social-infra-capacity-enricher/references/search_experience_and_pitfalls.md",
+      "sha256": "ae5b22bec8abd9254b3f9a1e0e1bfddf4c96b325989db036b2563a14b139dc87"
+    },
+    {
+      "filename": "social-infra-capacity-enricher/references/search_methodology.md",
+      "sha256": "aedc525528c164c97f7efd5c50775546ef0203337b2f24251b9f49e72359dd74"
+    }
+  ],
+  "cmut_declared_total": 119,
+  "cmut_observed_categories": 120
+}

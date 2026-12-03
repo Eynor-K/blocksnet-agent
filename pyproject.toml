@@ -82,6 +82,7 @@ packages = [
     "blocksnet_mcp",
     "blocksnet_agent",
     "blocksnet_agent.tools",
+    "blocksnet_agent.data_pipeline",
     "blocksnet_agent.vendor",
     "blocksnet_agent.vendor.road_congestion",
 ]
