@@ -192,6 +192,15 @@ def ensure_blocks(state: dict, data_dir):
         if "land_use" in blocks.columns:
             blocks["land_use"] = blocks["land_use"].apply(_parse_land_use)
         blocks["site_area"] = blocks.geometry.area
+        from pathlib import Path
+        import json
+        model_path = Path(state.get("_prepared_blocks_path", data_dir / "blocks_with_services.gpkg"))
+        metadata_path = model_path.parent.parent / "metadata.json"
+        if metadata_path.is_file():
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+            if metadata.get("source") == "service_pipeline":
+                blocks.attrs["service_model_readiness"] = metadata["services"]
+                blocks.attrs["service_model_valid_until"] = metadata["valid_until"]
         state["blocks"] = blocks
     return state["blocks"]
 

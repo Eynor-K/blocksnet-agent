@@ -43,8 +43,11 @@ def model_info(data_dir: Path, scenario_id: str) -> dict | None:
     return {"scenario_id": scenario_id, "data_dir": str(model), "source": metadata.get("source", "existing"),
             "osm_relation_id": metadata.get("osm_relation_id"),
             "capabilities": {"blocks": True, "accessibility": (model / "acc_mx.pickle").is_file(),
-                             "population": "population" in sample and sample["population"].notna().any(),
-                             "service_capacity": any(c.startswith("capacity_") for c in sample.columns)},
+                             "population": "population" in sample and bool(sample["population"].notna().all()),
+                             "service_capacity": (metadata.get("valid_until", "") >= datetime.now(timezone.utc).date().isoformat()
+                                                  and any(item.get("provision_ready", False) for item in metadata.get("services", {}).values())
+                                                  if metadata.get("source") == "service_pipeline" else
+                                                  any(c.startswith("capacity_") and sample[c].notna().all() for c in sample.columns))},
             "metadata": metadata}
 
 

@@ -83,7 +83,8 @@ def test_compute_single_service_provision_caches_by_fingerprint(tmp_path: Path, 
     """P0.1: повторный вызов с теми же кварталами — cache-hit без LP-счётчика."""
     state: dict = {}
     blocks = _blocks()
-    acc_mx = pd.DataFrame([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype="float64")
+    acc_mx = pd.DataFrame([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype="float64",
+                          index=[10, 11, 12], columns=[10, 11, 12])
     state["blocks"] = blocks
     state["acc_mx"] = acc_mx
 
@@ -119,7 +120,8 @@ def test_compute_single_service_provision_caches_by_fingerprint(tmp_path: Path, 
 def test_compute_single_service_provision_lp_budget_returns_partial(tmp_path: Path, monkeypatch) -> None:
     """P0.1: исчерпание LP-бюджета → ``lp_skipped=True`` и ноль новых LP."""
     state: dict = {}
-    state["acc_mx"] = pd.DataFrame([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype="float64")
+    state["acc_mx"] = pd.DataFrame([[0, 1, 1], [1, 0, 1], [1, 1, 0]], dtype="float64",
+                                   index=[10, 11, 12], columns=[10, 11, 12])
 
     import blocksnet_agent.tools.provision as provision_module
 

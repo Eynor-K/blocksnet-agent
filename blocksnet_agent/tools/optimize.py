@@ -183,6 +183,8 @@ def make_optimize_tools(ctx: dict) -> list:
         try:
             blocks = _ensure_site_area(ensure_blocks(state, data_dir).copy())
             acc_mx = ensure_acc_mx(state, data_dir)
+            from blocksnet_agent.data_pipeline.model import validate_matrix
+            validate_matrix(acc_mx, blocks.index)
             ids = _valid_block_ids(block_ids, blocks)
             if not ids:
                 return "Ошибка: не найдено валидных block_ids для оптимизации."
@@ -534,10 +536,8 @@ def _normalize_addition_services(additions: dict[int, dict[str, float]], blocks,
 
 
 def _capacity_df(blocks, service_type: str) -> pd.DataFrame:
-    cap_col = f"capacity_{service_type}"
-    df = blocks[[cap_col]].rename(columns={cap_col: "capacity"}).copy()
-    df["capacity"] = pd.to_numeric(df["capacity"], errors="coerce").fillna(0).astype(int)
-    return df
+    from blocksnet_agent.data_pipeline.model import calculation_frame
+    return calculation_frame(blocks, service_type, population=False)
 
 
 def _service_df_from_blocks(blocks: pd.DataFrame, service: str) -> pd.DataFrame:
@@ -550,11 +550,8 @@ def _service_df_from_blocks(blocks: pd.DataFrame, service: str) -> pd.DataFrame:
     cap_col = f"capacity_{service}"
     if cap_col not in blocks.columns:
         raise ValueError(f"нет колонки {cap_col} в переданных блоках")
-    service_df = blocks[["population", cap_col]].copy()
-    service_df = service_df.rename(columns={cap_col: "capacity"}).fillna(0)
-    service_df["capacity"] = pd.to_numeric(service_df["capacity"], errors="coerce").fillna(0).astype(int)
-    service_df["population"] = pd.to_numeric(service_df["population"], errors="coerce").fillna(0).astype(int)
-    return service_df
+    from blocksnet_agent.data_pipeline.model import calculation_frame
+    return calculation_frame(blocks, service)
 
 
 def _service_accessibility(service_type: str, fallback: int) -> int:
