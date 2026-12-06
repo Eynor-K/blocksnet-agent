@@ -6,9 +6,9 @@ name: pre-deployment
 
 on:
   push:
-    branches: [main, feat/a2a-refactor]
+    branches: [main, feat/a2a-refactor, fleet-integration]
   pull_request:
-    branches: [main, feat/a2a-refactor]
+    branches: [main, feat/a2a-refactor, fleet-integration]
   workflow_dispatch:        # ручной запуск перед разверткой
 
 jobs:
