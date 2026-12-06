@@ -74,15 +74,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Build and start
-        run: docker compose up -d
-      - name: Wait healthchecks
         run: |
-          for i in $(seq 1 30); do
-            if curl -fsS http://localhost:8080/health; then
-              echo "agent healthy"; break
-            fi
-            sleep 5
-          done
+          printf '%s\n' 'CHAT_URL=' 'API_KEY=' > .env
+          mkdir -p outputs
+          docker compose up --build --detach --wait --wait-timeout 180
       - name: Verify Agent Card
         run: |
           curl -fsS http://localhost:8080/.well-known/agent-card.json | jq -e '.skills | length >= 2'
