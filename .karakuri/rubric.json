@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "criteria": {
+    "goal": "Changes satisfy the assigned task scope and requirements.",
+    "ci": "All pinned offline CI checks pass without regression.",
+    "evidence": "Diff is bounded to allowed scope with reproducible verification evidence."
+  }
+}
