@@ -697,14 +697,18 @@ def test_artifact_part_modes_stay_within_declared_modes(served_card) -> None:
 REGISTRATION_DOC = PROJECT_ROOT / "docs" / "dev" / "codesynapse_registration.md"
 
 
-def test_registration_doc_exists() -> None:
-    assert REGISTRATION_DOC.is_file(), (
-        "docs/dev/codesynapse_registration.md — единственная инструкция для "
-        "принимающей стороны, без неё передача не состоится"
-    )
+@pytest.fixture(scope="module")
+def registration_doc() -> Path:
+    configured = os.getenv("A2A_REGISTRATION_DOC")
+    path = Path(configured) if configured else REGISTRATION_DOC
+    if not path.is_file():
+        if configured:
+            pytest.fail(f"Документ A2A_REGISTRATION_DOC не найден: {path}")
+        pytest.skip("Локальный документ регистрации CodeSynapse не входит в публичный репозиторий")
+    return path
 
 
-def test_documented_rpc_endpoint_matches_the_code() -> None:
+def test_documented_rpc_endpoint_matches_the_code(registration_doc: Path) -> None:
     """Самая дорогая опечатка регистрации: ``rpc_endpoint``.
 
     Мы монтируем JSON-RPC на корень, их дефолт — ``/a2a``. Если документ
@@ -720,23 +724,23 @@ def test_documented_rpc_endpoint_matches_the_code() -> None:
     assert match, "не найден rpc_url в create_jsonrpc_routes"
     actual = match.group(1)
 
-    doc = REGISTRATION_DOC.read_text(encoding="utf-8")
+    doc = registration_doc.read_text(encoding="utf-8")
     assert f'"rpc_endpoint": "{actual}"' in doc, (
         f"в коде rpc_url={actual!r}, а документ регистрации предлагает другое значение"
     )
 
 
-def test_registration_doc_documents_the_extension_uri() -> None:
+def test_registration_doc_documents_the_extension_uri(registration_doc: Path) -> None:
     from blocksnet_agent.a2a.extension import EXTENSION_URI
 
-    assert EXTENSION_URI in REGISTRATION_DOC.read_text(encoding="utf-8")
+    assert EXTENSION_URI in registration_doc.read_text(encoding="utf-8")
 
 
-def test_registration_doc_carries_no_secrets() -> None:
+def test_registration_doc_carries_no_secrets(registration_doc: Path) -> None:
     """П5: в документ уходят имена переменных, но не значения."""
     import re
 
-    doc = REGISTRATION_DOC.read_text(encoding="utf-8")
+    doc = registration_doc.read_text(encoding="utf-8")
     leaks = re.findall(
         r"(?:token|secret|api[_-]?key|password)\"?\s*[:=]\s*\"([^\"]{8,})\"",
         doc,

@@ -17,7 +17,7 @@ dependencies = []
 # Базовый MCP-сервер: stdio/FastMCP + блокснет-аналитика.
 # БЕЗ langchain/langgraph/tiktoken/a2a — MCP-контейнер не должен тянуть LLM-стек.
 mcp = [
-    "mcp>=1.9.0",
+    "mcp>=1.9.0,<2",
     "pydantic-settings>=2.0.0",
     "python-dotenv>=1.0.0",
     "geopandas>=0.14.0",
