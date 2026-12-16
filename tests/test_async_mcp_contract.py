@@ -69,15 +69,22 @@ def test_progress_callback_accepted_without_llm(monkeypatch) -> None:
         assert isinstance(message, str)
 
 
-def test_agent_exception_returns_structured_failed(monkeypatch) -> None:
+def test_agent_exception_returns_structured_failed(monkeypatch, tmp_path) -> None:
     """P0.2: исключение внутри агента → status=failed с error_code, не голая строка в isError."""
-    from blocksnet_mcp import tools_mcp
-    from blocksnet_agent import BlocksNetAgent
+    import blocksnet_agent
+    from blocksnet_mcp import agent_tool, tools_mcp
+    from blocksnet_mcp.settings import MCPSettings
 
-    def _boom_run(self, task):
-        raise RuntimeError("LLM connection refused")
+    class FailingAgent:
+        def __init__(self, settings, max_iterations):
+            pass
 
-    monkeypatch.setattr(BlocksNetAgent, "run", _boom_run)
+        def run(self, task):
+            raise RuntimeError("LLM connection refused")
+
+    settings = MCPSettings(chat_url="http://llm.invalid/v1", api_key="test", output_dir=tmp_path)
+    monkeypatch.setattr(agent_tool, "get_mcp_settings", lambda: settings)
+    monkeypatch.setattr(blocksnet_agent, "BlocksNetAgent", FailingAgent)
 
     result = tools_mcp.analyze_urban_question("test question", max_iterations=1)
     assert isinstance(result, dict)

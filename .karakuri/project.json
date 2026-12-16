@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "project": "blocksnet-agent",
+  "ref": "refs/heads/main",
+  "checks": [
+    {
+      "id": "syntax",
+      "argv": [
+        "/usr/bin/python3",
+        "-m",
+        "compileall",
+        "-q",
+        "blocksnet_agent",
+        "blocksnet_mcp"
+      ]
+    }
+  ]
+}

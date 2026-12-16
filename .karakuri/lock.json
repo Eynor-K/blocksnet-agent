@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "worker_kit": "docker.io/sbx/shell@sha256:bb486f6e1e1b382d1b9c9a2175fed4df5c391c0d81695528a43e9a4ed7309f94",
+  "environment": {
+    "ci_image_sha512": "f5bb8e84eb2b99de53f38b2cfaad68364bdcebace3007235c367678f03b628d18b09fc20ee214c25c85a6f3e6eb4cdb68fce9978337e8939ca1f35d76ecf8407",
+    "python": "3.13.5"
+  },
+  "dependencies": {
+    "requirements.txt": "443106b9ecd6f633c604d4b963287680383fc9c6934a1e8c6e2fa4a98e80dbd2"
+  },
+  "skills": {
+    "code-verification": "ea9daa70e5c51b4b8487cc0f0641992221479b91b64d704dabec08e498436c58"
+  }
+}
