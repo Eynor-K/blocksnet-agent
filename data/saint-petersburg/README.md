@@ -30,7 +30,7 @@
 ## Как запустить
 
 ```bash
-DATA_DIR=data/saint-petersburg python -m blocksnet_agent
+DATA_DIR=data/saint-petersburg/model/data python -m blocksnet_agent
 # → http://localhost:8080/
 ```
 

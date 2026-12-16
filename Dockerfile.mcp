@@ -46,6 +46,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgeos-c1t64 \
     'libgeos3*' \
     libproj25 \
+    poppler-utils \
     && rm -rf /var/lib/apt/lists/*
 
 # Non-root пользователь.

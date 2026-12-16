@@ -57,6 +57,9 @@ def _attach_service_counts(
         if poi.empty or poi.geometry.is_empty.all():
             blocks[f"count_{slug}"] = 0
             continue
+        if poi.crs is None:
+            raise ValueError(f"service layer {f} has no CRS")
+        poi = poi.to_crs(blocks.crs)
         pts = poi.copy()
         mask = poi.geometry.geom_type.isin(["Polygon", "MultiPolygon"])
         if mask.any():
@@ -71,6 +74,9 @@ def _attach_population(blocks: gpd.GeoDataFrame, buildings: gpd.GeoDataFrame) ->
     """Spatial join buildings↔block → ``population`` (sum of ``population_balanced``)."""
     if "population_balanced" not in buildings.columns:
         raise ValueError("buildings.gpkg без population_balanced — нужен пересчёт")
+    if buildings.crs is None:
+        raise ValueError("buildings CRS is missing")
+    buildings = buildings.to_crs(blocks.crs)
     centroids = buildings.copy()
     centroids["geometry"] = buildings.geometry.representative_point()
     centroids = centroids.set_crs(buildings.crs, allow_override=True)
@@ -133,11 +139,12 @@ def _build_blocks_with_services_inner(
     ``DATA_DIR/blocks_with_services.gpkg`` как fallback (он самодостаточен,
     достраивать нечего — операция становится no-op copy с записью в ``out_path``).
     """
-    src = Path(blocks_path) if blocks_path else data_dir / "data" / "blocks.gpkg"
+    source_dir = data_dir / "data" if (data_dir / "data").is_dir() and not (data_dir / "blocks.gpkg").exists() else data_dir
+    src = Path(blocks_path) if blocks_path else source_dir / "blocks.gpkg"
     if not src.exists():
         # blocks.gpkg нет — пробуем готовый blocks_with_services.gpkg
         # (лежит в data_dir/data/ по контракту сценариев).
-        fallback = data_dir / "data" / "blocks_with_services.gpkg"
+        fallback = source_dir / "blocks_with_services.gpkg"
         if fallback.exists():
             out_resolved = Path(out_path).resolve()
             if out_resolved == fallback.resolve():
@@ -171,12 +178,14 @@ def _build_blocks_with_services_inner(
         raise ValueError(f"{src} пуст")
     # Если gpkg содержит свой индекс (что и так бывает при чтении),
     # reset_index(drop=False) перенесёт его в колонку — нормализуем:
-    blocks = blocks.reset_index(drop=False)
-    if blocks.columns[0] != "block_id":
-        blocks = blocks.rename(columns={blocks.columns[0]: "block_id"})
-    blocks = blocks.drop(columns=["block_id"]).set_index(
-        pd.RangeIndex(len(blocks), name="block_id")
-    )
+    if "block_id" in blocks.columns:
+        if blocks["block_id"].isna().any() or not blocks["block_id"].is_unique:
+            raise ValueError("block_id must be unique and non-null")
+        blocks = blocks.set_index("block_id", drop=False)
+    else:
+        blocks.index.name = "block_id"
+        blocks["block_id"] = blocks.index
+    blocks.index.name = None
     blocks = _project_to_utm(blocks)
     blocks["site_area"] = blocks.geometry.area
 
@@ -203,7 +212,7 @@ def _build_blocks_with_services_inner(
             blocks = _attach_service_counts(blocks, services_dir, valid_slugs)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    blocks.to_file(out_path, driver="GPKG")
+    blocks.to_file(out_path, driver="GPKG", index=False)
     return {
         "out_path": str(out_path),
         "rows": len(blocks),
@@ -245,7 +254,7 @@ def make_preparation_tools(ctx: dict) -> list:
             out = Path(out_path)
             if not out.is_absolute():
                 # По умолчанию пишем в data_dir/data/ — там же, где лежит исходник.
-                out = data_dir / "data" / out_path
+                out = data_dir / out_path
             result = _build_blocks_with_services_inner(
                 data_dir=data_dir,
                 out_path=out,
@@ -255,6 +264,10 @@ def make_preparation_tools(ctx: dict) -> list:
                 land_use_rules_path=land_use_rules_path or None,
                 service_type_path=service_type_path or None,
             )
+            artifacts = state.get("_mcp_artifacts")
+            state.clear()
+            if artifacts is not None:
+                state["_mcp_artifacts"] = artifacts
             state["_prepared_blocks_path"] = str(out)
             note = f"\n  примечание: {result['note']}" if result.get("note") else ""
             return (
@@ -294,10 +307,14 @@ def make_preparation_tools(ctx: dict) -> list:
 
             out = Path(out_path)
             if not out.is_absolute():
-                out = data_dir / "data" / out_path
-            blocks = gpd.read_file(data_dir / "data" / "blocks_with_services.gpkg")
+                out = data_dir / out_path
+            blocks = gpd.read_file(state.get("_prepared_blocks_path", data_dir / "blocks_with_services.gpkg"))
             if blocks.empty:
                 raise ValueError("blocks_with_services.gpkg пуст")
+            if "block_id" in blocks:
+                if blocks["block_id"].isna().any() or not blocks["block_id"].is_unique:
+                    raise ValueError("block_id must be unique and non-null")
+                blocks.index = pd.Index(blocks["block_id"].to_numpy())
             blocks = _project_to_utm(blocks)
             logger.info(f"[prepare] Overpass {graph_type} graph query …")
             graph = get_accessibility_graph(blocks, graph_type)
@@ -306,6 +323,7 @@ def make_preparation_tools(ctx: dict) -> list:
             out.parent.mkdir(parents=True, exist_ok=True)
             mx.to_pickle(out)
             state["_prepared_acc_mx_path"] = str(out)
+            state.pop("acc_mx", None)
             return (
                 f"acc_mx собран: {out}\n"
                 f"  shape={mx.shape}, dtype={mx.dtypes.iloc[0]}.\n"
@@ -340,12 +358,16 @@ def make_preparation_tools(ctx: dict) -> list:
             from blocksnet.relations import get_accessibility_graph, accessibility_graph_to_gdfs
             import networkx as nx
 
-            target = Path(out_dir) if out_dir else data_dir / "data"
+            target = Path(out_dir) if out_dir else data_dir
             target.mkdir(parents=True, exist_ok=True)
 
-            blocks = gpd.read_file(data_dir / "data" / "blocks_with_services.gpkg")
+            blocks = gpd.read_file(state.get("_prepared_blocks_path", data_dir / "blocks_with_services.gpkg"))
             if blocks.empty:
                 raise ValueError("blocks_with_services.gpkg пуст")
+            if "block_id" in blocks:
+                if blocks["block_id"].isna().any() or not blocks["block_id"].is_unique:
+                    raise ValueError("block_id must be unique and non-null")
+                blocks.index = pd.Index(blocks["block_id"].to_numpy())
             if buffer_m:
                 projected = _project_to_utm(blocks)
                 projected["geometry"] = projected.geometry.buffer(buffer_m)
@@ -359,8 +381,7 @@ def make_preparation_tools(ctx: dict) -> list:
 
             logger.info("[prepare] Overpass drive …")
             graph_drive = get_accessibility_graph(blocks, "drive", additional_edgedata=extra)
-            crs_int = int(blocks.estimate_utm_crs().to_epsg()) if blocks.crs.is_projected else 32636
-            graph_drive.graph["crs"] = crs_int
+            crs_int = int(graph_drive.graph["crs"].to_epsg()) if hasattr(graph_drive.graph["crs"], "to_epsg") else int(str(graph_drive.graph["crs"]).replace("EPSG:", ""))
             for _, data in graph_drive.nodes(data=True):
                 for k in ("x", "y"):
                     if k in data:

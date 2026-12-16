@@ -72,6 +72,22 @@ services:
     mem_limit: 2g
     cpus: 1.0
 
+  searxng:
+    # Local free meta-search backend for Track A (profile "searxng").
+    # Start: docker compose --profile searxng up -d searxng  -> http://localhost:8888
+    # (host port 8888: 8080 is already taken by the A2A agent service)
+    image: searxng/searxng:latest
+    container_name: blocksnet-searxng
+    profiles: ["searxng"]
+    restart: unless-stopped
+    ports:
+      - "8888:8080"
+    volumes:
+      - ./docker/searxng/settings.yml:/etc/searxng/settings.yml:ro
+    environment:
+      - SEARXNG_BASE_URL=http://localhost:8888/
+    mem_limit: 512m
+
 networks:
   default:
     name: blocksnet-net

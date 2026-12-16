@@ -77,15 +77,17 @@ def _service_df_fingerprint(service_df: pd.DataFrame) -> str:
 
 def _service_df(state: dict, data_dir, service_type: str) -> pd.DataFrame | str:
     blocks = ensure_blocks(state, data_dir)
-    ensure_acc_mx(state, data_dir)
     cap_col = f"capacity_{service_type}"
     if cap_col not in blocks.columns:
         return _unknown_service_message(blocks, service_type)
-    service_df = blocks[["population", cap_col]].copy()
-    service_df = service_df.rename(columns={cap_col: "capacity"}).fillna(0)
-    service_df["capacity"] = service_df["capacity"].astype(int)
-    service_df["population"] = service_df["population"].astype(int)
-    return service_df
+    from blocksnet_agent.data_pipeline.model import calculation_frame, validate_matrix
+    try:
+        frame = calculation_frame(blocks, service_type)
+        matrix = ensure_acc_mx(state, data_dir)
+        validate_matrix(matrix, blocks.index)
+        return frame
+    except (ValueError, FileNotFoundError) as exc:
+        return f"Ошибка: модель не готова к расчёту {service_type}: {exc}"
 
 
 def _resolve_single_service_type(service_type: str, blocks: pd.DataFrame, data_dir) -> str:

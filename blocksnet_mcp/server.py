@@ -324,7 +324,168 @@ def _register_session_tools(mcp: FastMCP) -> None:
         store = get_session_store()
         return store.info(session_id)
 
-    for fn in (open_session, close_session, session_info):
+    def get_result_page(result_key: str, session_id: str = "default", offset: int = 0, limit: int = 100,
+                        bbox: list[float] | None = None, columns: list[str] | None = None) -> dict[str, Any]:
+        """Return a session result as paginated GeoJSON or a NetworkX node-link graph.
+
+        Tabular block results are joined to the loaded blocks by index. GeoJSON
+        uses WGS84 coordinates. For graphs, follow next_offset until it is null.
+        """
+        from blocksnet_mcp.results import result_page
+
+        session = get_session_store().get(session_id)
+        if session is None:
+            return build_envelope("get_result_page", session_id, "", error_code=ERROR_CODE_SESSION_NOT_FOUND, error="session not found")
+        try:
+            return {"status": "ok", "session_id": session_id, "result_key": result_key,
+                    **result_page(session.state, result_key, offset, limit, bbox, columns)}
+        except (ValueError, TypeError) as exc:
+            return build_envelope("get_result_page", session_id, "", error_code="RESULT_EXPORT_ERROR", error=str(exc))
+
+    def prepare_city(scenario_id: str, osm_relation_id: int, calculate_accessibility: bool = False,
+                     service_profile: str = "core", refresh_osm: bool = False) -> dict[str, Any]:
+        """Reuse a model by scenario_id or start OSM preparation for an OSM relation.
+
+        New cities collect core/extended registry candidates, normalize services
+        and save separate source and audit layers. refresh_osm refreshes cached
+        source queries only during a new build; existing models are reused.
+        Geometry preparation does not certify population or capacity evidence.
+        """
+        from blocksnet_mcp.cities import start_city_job
+        settings = get_mcp_settings()
+        try:
+            return start_city_job(settings.data_dir, settings.output_dir, scenario_id, osm_relation_id,
+                                  calculate_accessibility, service_profile, refresh_osm)
+        except Exception as exc:
+            return {"status": "failed", "error_code": "CITY_PREPARATION_ERROR", "error": str(exc)}
+
+    def city_preparation_status(job_id: str) -> dict[str, Any]:
+        """Get the current state and eventual result of a prepare_city job."""
+        from blocksnet_mcp.cities import city_job
+        try:
+            return city_job(get_mcp_settings().output_dir, job_id)
+        except ValueError as exc:
+            return {"status": "failed", "error_code": "CITY_JOB_ERROR", "error": str(exc)}
+
+    def cancel_city_preparation(job_id: str) -> dict[str, Any]:
+        """Request cancellation; a running OSM request stops at the next stage boundary."""
+        from blocksnet_mcp.cities import city_job
+        try:
+            return city_job(get_mcp_settings().output_dir, job_id, cancel=True)
+        except ValueError as exc:
+            return {"status": "failed", "error_code": "CITY_JOB_ERROR", "error": str(exc)}
+
+    def load_city_layer(layer: str, session_id: str = "default") -> dict[str, Any]:
+        """Load a model layer into a session. services prefers prepared subject data.
+
+        prepared_services explicitly loads the clean layer and its audit report;
+        raw_services explicitly loads OSM source. Legacy services without a
+        prepared layer remain available with stage=raw. Source is never hidden
+        inside a prepared subject layer.
+        """
+        import geopandas as gpd
+        session = get_session_store().get(session_id)
+        if session is None:
+            return {"status": "failed", "error": "session not found"}
+        if layer not in ("blocks", "boundary", "roads", "buildings", "services", "raw_services", "prepared_services"):
+            return {"status": "failed", "error": "unknown city layer"}
+        data_dir = session.data_dir or get_mcp_settings().data_dir
+        prepared = layer in ("services", "prepared_services") and (data_dir / "services.gpkg").is_file()
+        if layer == "prepared_services" and not prepared:
+            return {"status": "failed", "error": "prepared services are unavailable; this model has not run service preparation"}
+        path = (data_dir / "blocks_with_services.gpkg" if layer == "blocks"
+                else data_dir / "services.gpkg" if prepared
+                else data_dir.parent / "raw" / (("services" if layer == "raw_services" else layer) + ".geojson"))
+        if not path.is_file():
+            return {"status": "failed", "error": f"layer {layer} is unavailable"}
+        try:
+            loaded = gpd.read_file(path)
+            report = None
+            if prepared:
+                import json
+                from blocksnet_agent.data_pipeline.schemas import SERVICE_FIELDS, typed_frame
+                if set(loaded) != set(SERVICE_FIELDS) or not loaded["service_id"].is_unique or loaded["service_id"].isna().any():
+                    raise ValueError("prepared services do not conform to subject schema")
+                loaded = typed_frame(loaded.to_dict("records"), loaded.crs)
+                report_path = data_dir.parent / "audit" / "service_preparation.json"
+                if report_path.is_file():
+                    report = json.loads(report_path.read_text(encoding="utf-8"))
+            session.state[layer] = loaded
+            if report is not None:
+                session.state.setdefault("_service_preparation_reports", {})[layer] = report
+            if layer == "blocks" and "block_id" in session.state[layer]:
+                blocks = session.state[layer]
+                if blocks["block_id"].isna().any() or not blocks["block_id"].is_unique:
+                    session.state.pop(layer, None)
+                    raise ValueError("block_id must be unique and non-null")
+                blocks.index = blocks["block_id"].to_numpy()
+            return {"status": "ok", "session_id": session_id, "result_key": layer, "features": len(session.state[layer]),
+                    "stage": "prepared" if prepared else "model" if layer == "blocks" else "raw",
+                    "report_available": report is not None}
+        except Exception as exc:
+            return {"status": "failed", "error": str(exc)}
+
+    def list_city_layers(session_id: str = "default") -> dict[str, Any]:
+        """List available model layers, saved graphs, and session result keys."""
+        session = get_session_store().get(session_id)
+        if session is None:
+            return {"status": "failed", "error": "session not found"}
+        data = session.data_dir or get_mcp_settings().data_dir
+        layers = [name for name in ("boundary", "roads", "buildings") if (data.parent / "raw" / (name + ".geojson")).is_file()]
+        if (data / "services.gpkg").is_file():
+            layers.extend(["services", "prepared_services"])
+        if (data.parent / "raw" / "services.geojson").is_file():
+            layers.append("raw_services")
+            if "services" not in layers:
+                layers.append("services")
+        if (data / "blocks_with_services.gpkg").is_file():
+            layers.insert(0, "blocks")
+        graphs = [name for name in ("graph_all", "graph_drive", "graph_walk", "graph_intermodal") if (data / (name + ".graphml")).is_file()]
+        return {"status": "ok", "layers": layers, "graphs": graphs,
+                "session_results": [key for key in session.state if not key.startswith("_")]}
+
+    def load_city_graph(graph: str, session_id: str = "default") -> dict[str, Any]:
+        """Load a saved GraphML transport graph into the session."""
+        import networkx as nx
+        session = get_session_store().get(session_id)
+        if session is None:
+            return {"status": "failed", "error": "session not found"}
+        if graph not in ("graph_all", "graph_drive", "graph_walk", "graph_intermodal"):
+            return {"status": "failed", "error": "unknown city graph"}
+        data = session.data_dir or get_mcp_settings().data_dir
+        path = data / (graph + ".graphml")
+        if not path.is_file():
+            return {"status": "failed", "error": "graph is unavailable"}
+        try:
+            loaded = nx.read_graphml(path, force_multigraph=True)
+            session.state[graph] = loaded
+            return {"status": "ok", "result_key": graph, "nodes": loaded.number_of_nodes(), "edges": loaded.number_of_edges()}
+        except Exception as exc:
+            return {"status": "failed", "error": str(exc)}
+
+    def export_session_result(result_key: str, session_id: str = "default") -> dict[str, Any]:
+        """Export a session layer to GeoPackage or graph to GraphML for chunked download."""
+        from blocksnet_mcp.results import export_result
+        session = get_session_store().get(session_id)
+        if session is None:
+            return {"status": "failed", "error": "session not found"}
+        try:
+            return {"status": "ok", **export_result(session.state, result_key, session.output_dir or get_mcp_settings().output_dir)}
+        except Exception as exc:
+            return {"status": "failed", "error": str(exc)}
+
+    def get_artifact_chunk(artifact_id: str, session_id: str = "default", offset: int = 0, limit: int = 131072) -> dict[str, Any]:
+        """Read an exported file as base64 bytes; follow next_offset until null."""
+        from blocksnet_mcp.results import artifact_chunk
+        session = get_session_store().get(session_id)
+        if session is None:
+            return {"status": "failed", "error": "session not found"}
+        try:
+            return {"status": "ok", **artifact_chunk(session.state, artifact_id, offset, limit)}
+        except (ValueError, OSError) as exc:
+            return {"status": "failed", "error": str(exc)}
+
+    for fn in (open_session, close_session, session_info, get_result_page, prepare_city, city_preparation_status, cancel_city_preparation, list_city_layers, load_city_layer, load_city_graph, export_session_result, get_artifact_chunk):
         mcp.add_tool(fn)
 
 
@@ -420,6 +581,12 @@ def _build_server() -> FastMCP:
     mcp_instance = FastMCP("blocksnet")
     _register_catalog_tools(mcp_instance)
     _register_session_tools(mcp_instance)
+    from blocksnet_mcp.data_pipeline import register_data_pipeline_tools
+    register_data_pipeline_tools(mcp_instance)
+    from blocksnet_mcp.service_enrichment import register_service_enrichment_tools
+    register_service_enrichment_tools(mcp_instance)
+    from blocksnet_mcp.service_model import register_service_model_tools
+    register_service_model_tools(mcp_instance)
     settings = get_mcp_settings()
     if settings.enable_agent_tool:
         _register_agent_tool(mcp_instance)
