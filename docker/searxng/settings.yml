@@ -1,0 +1,44 @@
+﻿# SearXNG settings for BlocksNet Track A (RF-universal web enrichment).
+use_default_settings: true
+
+general:
+  debug: false
+  instance_name: "blocksnet-searxng"
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "ru-RU"
+  formats:
+    - html
+    - json
+
+server:
+  # Local-only instance; override via SEARXNG_SECRET if exposed.
+  secret_key: "blocksnet-local-searxng-change-me"
+  limiter: false
+  image_proxy: false
+  bind_address: "0.0.0.0"
+  port: 8080
+
+outgoing:
+  request_timeout: 6.0
+  max_request_timeout: 10.0
+  pool_connections: 50
+  pool_maxsize: 20
+
+engines:
+  - name: yandex
+    disabled: false
+    weight: 2
+  - name: bing
+    disabled: false
+    weight: 1.5
+  - name: duckduckgo
+    disabled: false
+    weight: 1
+  - name: google
+    disabled: false
+    weight: 1
+  - name: wikipedia
+    disabled: false

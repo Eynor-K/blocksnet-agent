@@ -211,3 +211,53 @@ def test_published_model_ready_frame_and_geojson_null(tmp_path):
     partial, _, _ = assemble(blocks, services, report, matrix)
     geojson = json.loads(partial.to_crs(4326).to_json())
     assert all(f["properties"]["capacity_school"] is None for f in geojson["features"])
+
+
+
+def test_dual_readiness_strict_vs_hybrid_and_capacity_breakdown():
+    blocks, services, report, matrix = fixture(positions=(2, 12))
+    # First school is source-backed (150), second school is ml_imputed (300) under hybrid_median policy.
+    sid0, sid1 = services.iloc[0].service_id, services.iloc[1].service_id
+    services.loc[services.service_id == sid1, "capacity"] = 300
+    report["policy"] = "hybrid_median"
+    report["verified_attributes"][sid1]["capacity"] = 300
+    report["field_provenance"][sid1]["capacity"] = {"method": "ml_imputed", "observed_on": "2026-12-01"}
+
+    result, _, audit = assemble(blocks, services, report, matrix, coverage_confirmed=True)
+    school_r = audit["services"]["school"]
+
+    # Backward-compatible strict readiness is False because of ml_imputed; hybrid readiness is True!
+    assert school_r["provision_ready"] is False
+    assert school_r["provision_ready_strict"] is False
+    assert school_r["provision_ready_hybrid"] is True
+    assert "capacity_estimated" in school_r["reasons"]
+    assert school_r["capacity_breakdown"] == {
+        "source": 1,
+        "allocation": 0,
+        "estimate": 0,
+        "ml_imputed": 1,
+        "calibrated_imputed": 0,
+        "missing": 0,
+        "verified_share": 0.5,
+    }
+    assert result.set_index("block_id").capacity_school.to_dict() == {20: 150, 10: 300}
+
+    # If calibrated_imputed is used, it's counted separately and hybrid readiness remains True.
+    report["policy"] = "hybrid_calibrated"
+    report["field_provenance"][sid1]["capacity"]["method"] = "calibrated_imputed"
+    _, _, audit_cal = assemble(blocks, services, report, matrix, coverage_confirmed=True)
+    cal_r = audit_cal["services"]["school"]
+    assert cal_r["provision_ready_strict"] is False
+    assert cal_r["provision_ready_hybrid"] is True
+    assert cal_r["capacity_breakdown"]["calibrated_imputed"] == 1
+    assert cal_r["capacity_breakdown"]["verified_share"] == 0.5
+
+    # If capacity is missing/unknown, BOTH strict and hybrid readiness must be False.
+    blocks_m, services_m, report_m, matrix_m = fixture(capacity=False, positions=(2,))
+    _, _, audit_m = assemble(blocks_m, services_m, report_m, matrix_m, coverage_confirmed=True)
+    m_r = audit_m["services"]["school"]
+    assert m_r["provision_ready"] is False
+    assert m_r["provision_ready_strict"] is False
+    assert m_r["provision_ready_hybrid"] is False
+    assert m_r["capacity_breakdown"]["missing"] == 1
+    assert m_r["capacity_breakdown"]["verified_share"] == 0.0

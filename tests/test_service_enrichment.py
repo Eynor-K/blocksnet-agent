@@ -248,3 +248,110 @@ def test_mcp_documents_evidence_selection_and_download_are_session_scoped(tmp_pa
         assert pd.isna(layer.iloc[0].capacity)
     finally:
         reset_session_store()
+
+
+
+def test_hybrid_policies_preserve_ml_and_calibrated_imputations_while_strict_strips_them():
+    layer, doc, excerpt = fixture()
+    sid = layer.iloc[0].service_id
+    # Seed a layer with an ml_imputed capacity from Track B provenance.
+    imputed = layer.copy()
+    imputed.loc[imputed.service_id == sid, "capacity"] = 420
+    imputed.loc[imputed.service_id == sid, "capacity_unit"] = "places"
+    previous = {
+        "city": CITY,
+        "district": DISTRICT,
+        "profile": "core",
+        "policy": "hybrid_median",
+        "ruleset": "generic",
+        "max_age_days": 366,
+        "verified_attributes": {
+            sid: {"ownership": "public", "normative_scope": "local_normative", "is_active": True, "capacity": 420}
+        },
+        "field_provenance": {
+            sid: {
+                "ownership": {"method": "source", "observed_on": "2026-09-01"},
+                "normative_scope": {"method": "source", "observed_on": "2026-09-01"},
+                "is_active": {"method": "source", "observed_on": "2026-09-01"},
+                "capacity": {"method": "ml_imputed", "observed_on": "2026-09-01"},
+            }
+        },
+        "documents": {doc["document_id"]: doc},
+        "accepted": [],
+        "history": [],
+        "allocations": [],
+    }
+
+    # Under hybrid_median, ml_imputed is preserved.
+    kept, kept_report = apply(imputed, [], doc, policy="hybrid_median", previous=previous)
+    assert kept.iloc[0].capacity == 420
+    assert kept_report["verified_attributes"][sid]["capacity"] == 420
+    assert kept_report["policy"] == "hybrid_median"
+
+    # Under hybrid_calibrated, calibrated_imputed is preserved too.
+    previous_cal = json.loads(json.dumps(previous))
+    previous_cal["field_provenance"][sid]["capacity"]["method"] = "calibrated_imputed"
+    kept_cal, cal_report = apply(imputed, [], doc, policy="hybrid_calibrated", previous=previous_cal)
+    assert kept_cal.iloc[0].capacity == 420
+    assert cal_report["policy"] == "hybrid_calibrated"
+
+    # Under strict, both ml_imputed and calibrated_imputed are stripped from layer & verified_attributes,
+    # while provenance history remains intact.
+    for prev_state in (previous, previous_cal):
+        stripped, strict_report = apply(imputed, [], doc, policy="strict", previous=prev_state)
+        assert pd.isna(stripped.iloc[0].capacity)
+        assert pd.isna(stripped.iloc[0].capacity_unit)
+        assert "capacity" not in strict_report["verified_attributes"].get(sid, {})
+        assert strict_report["field_provenance"][sid]["capacity"]["method"] in ("ml_imputed", "calibrated_imputed")
+
+
+def test_hybrid_policy_uses_midpoint_for_range_estimates_and_allows_distribute_capacity():
+    layer, _, _ = fixture(kind="polyclinic")
+    excerpt = f"{CITY}, {DISTRICT}, Школа 1, Улица 1: работают 10 врачей."
+    doc = register_text("https://clinic.example/about", excerpt)
+    claim = claim_for(
+        layer,
+        doc,
+        excerpt,
+        capacity={"unit": "visits_per_shift", "method": "estimate", "formula": "clinic_doctors", "inputs": {"doctors": 10}},
+    )
+    # bounds = [50, 70], midpoint = 60
+    res, report = apply(layer, [claim], doc, policy="hybrid_median")
+    assert res.iloc[0].capacity == 60
+    assert report["accepted"][0]["estimate_bounds"] == [50, 70]
+
+    # distribute_capacity accepts hybrid_calibrated
+    layer2, doc2, excerpt2 = fixture(addresses=("Улица 1", "Улица 2"))
+    claims2 = [
+        claim_for(
+            layer2,
+            doc2,
+            excerpt2,
+            service_id=row.service_id,
+            identity_address=row.address,
+            attributes={"organization_id": "org1", "ownership": "public", "is_active": True, "normative_scope": "local_normative"},
+            capacity=None,
+        )
+        for row in layer2.itertuples(index=False)
+    ]
+    source2, prev2 = apply(layer2, claims2, doc2)
+    alloc = {
+        "organization_id": "org1",
+        "document_id": doc2["document_id"],
+        "city": CITY,
+        "district": DISTRICT,
+        "observed_on": "2026-09-01",
+        "excerpt": excerpt2,
+        "total": 150,
+        "unit": "places",
+        "all_campuses_known": True,
+        "members": [
+            {"campus_id": row.service_id, "service_id": row.service_id, "address": row.address}
+            for row in source2.itertuples(index=False)
+        ],
+    }
+    dist_res, dist_report = distribute_capacity(
+        source2, alloc, {doc2["document_id"]: doc2}, CITY, DISTRICT, as_of=AS_OF, previous=prev2, policy="hybrid_calibrated"
+    )
+    assert dist_res.capacity.sum() == 150
+    assert dist_report["policy"] == "hybrid_calibrated"

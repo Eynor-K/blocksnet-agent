@@ -124,6 +124,10 @@ def enrichment_tasks(layer, city, district, profile="core", previous=None, as_of
     return tasks
 
 
+ALLOWED_POLICIES = ("strict", "estimate_lower", "estimate_upper", "hybrid_median", "hybrid_calibrated")
+_NON_STRICT_METHODS = ("estimate", "allocation", "ml_imputed", "calibrated_imputed")
+
+
 def _capacity_updates(claim, kind, excerpt, policy):
     units = {"places": ("мест", "места", "место"), "beds": ("коек", "койки", "койко"),
              "visits_per_shift": ("посещений в смену", "п см"), "spectator_seats": ("зрительских мест",),
@@ -158,7 +162,14 @@ def _capacity_updates(claim, kind, excerpt, policy):
             bounds = [count * 5, count * 7]
         else:
             raise ValueError("unsupported estimate formula/category or inputs")
-        selected = None if policy == "strict" else bounds[0 if policy == "estimate_lower" else 1]
+        if policy == "strict":
+            selected = None
+        elif policy == "estimate_lower":
+            selected = bounds[0]
+        elif policy == "estimate_upper":
+            selected = bounds[1]
+        else:
+            selected = int(round((bounds[0] + bounds[1]) / 2))
     updates = {}
     if selected is not None:
         updates[claim.metric] = selected
@@ -197,8 +208,10 @@ def eligibility(layer, verified, city, ruleset="generic"):
 def apply_evidence(layer, claims, documents, city, district, profile="core", policy="strict", ruleset="generic",
                    as_of=None, max_age_days=366, previous=None, _organization_total=False, preparation=None):
     validate_layer(layer, profile)
-    if policy not in ("strict", "estimate_lower", "estimate_upper"):
-        raise ValueError("policy must be strict, estimate_lower or estimate_upper")
+    if policy not in ALLOWED_POLICIES:
+        raise ValueError(
+            "policy must be strict, estimate_lower, estimate_upper, hybrid_median or hybrid_calibrated"
+        )
     if not normal(city) or not normal(district) or not 0 <= max_age_days <= 3650:
         raise ValueError("city, district and a max_age_days between 0 and 3650 are required")
     if previous and (normal(previous["city"]) != normal(city) or normal(previous["district"]) != normal(district)):
@@ -220,7 +233,7 @@ def apply_evidence(layer, claims, documents, city, district, profile="core", pol
     if policy == "strict":
         for sid, fields in provenance.items():
             for field, origin in fields.items():
-                if sid in rows and field in rows[sid] and origin.get("method") in ("estimate", "allocation"):
+                if sid in rows and field in rows[sid] and origin.get("method") in _NON_STRICT_METHODS:
                     rows[sid][field] = None
                     verified.get(sid, {}).pop(field, None)
             if sid in rows and rows[sid]["capacity"] is None:

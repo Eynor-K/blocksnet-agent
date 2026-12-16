@@ -63,13 +63,28 @@ def register_service_enrichment_tools(mcp):
         session.state.setdefault("_service_enrichment_reports", {})[key] = report
         return {"result_key": key, "features": len(frame), **summary(report)}
 
+    def clean_service_frame(frame):
+        from blocksnet_agent.data_pipeline.schemas import SERVICE_FIELDS, missing, typed_frame
+        rows = []
+        for _, row in frame.iterrows():
+            rec = {}
+            for col in SERVICE_FIELDS:
+                if col == "geometry":
+                    rec[col] = row.geometry
+                elif col in frame.columns and not missing(row[col]):
+                    rec[col] = row[col]
+                else:
+                    rec[col] = None
+            rows.append(rec)
+        return typed_frame(rows, frame.crs)
+
     @guarded
     def get_service_enrichment_contract() -> dict[str, Any]:
         """Get evidence/allocation JSON schemas and explicit policy/ruleset choices."""
         from blocksnet_agent.data_pipeline.enrichment import Evidence, OrganizationTotal
         return {"status": "ok", "contract_version": 1, "evidence_schema": Evidence.model_json_schema(),
                 "allocation_schema": OrganizationTotal.model_json_schema(),
-                "policies": ["strict", "estimate_lower", "estimate_upper"],
+                "policies": ["strict", "estimate_lower", "estimate_upper", "hybrid_median", "hybrid_calibrated"],
                 "rulesets": ["generic", "spb_2026"],
                 "authority_verification": "Research client reviews source authority and semantics; server checks literal consistency."}
 
@@ -207,15 +222,261 @@ def register_service_enrichment_tools(mcp):
     @guarded
     def get_service_enrichment_report(result_key: str = "enriched_services", section: str = "decisions",
                                        offset: int = 0, limit: int = 25, session_id: str = "default") -> dict[str, Any]:
-        """Read accepted/rejected evidence, eligibility decisions or allocation audit pages."""
+        """Read accepted/rejected evidence, eligibility decisions, imputations, sanity conflicts or calibration audit pages."""
         session = session_for(session_id)
-        if section not in ("accepted", "rejected", "decisions", "allocations", "history"):
+        if section not in ("accepted", "rejected", "decisions", "allocations", "history",
+                           "imputations", "sanity_conflicts", "calibrations"):
             raise ValueError("unknown enrichment report section")
         with lock(session):
             report = session.state.get("_service_enrichment_reports", {}).get(result_key)
             if report is None:
                 raise ValueError("enrichment report is unavailable in this session")
             return {"status": "ok", "summary": summary(report), **page(report.get(section, []), offset, limit)}
+
+    @guarded
+    def run_service_web_enrichment(
+        source_key: str = "prepared_services",
+        result_key: str = "enriched_services",
+        city: str = "",
+        district: str = "",
+        buildings_key: str | None = None,
+        profile: str = "core",
+        max_urls_per_service: int = 5,
+        use_ocr: bool = False,
+        use_wikipedia: bool = True,
+        offline_only: bool = False,
+        session_id: str = "default",
+    ) -> dict[str, Any]:
+        """Run automated Track A web enrichment + Sanity-Check over missing service capacities.
+
+        Produces a clean SERVICE_FIELDS GeoDataFrame under ``result_key`` and stores
+        full extraction, source URL, and sanity-conflict audit under ``_service_enrichment_reports``.
+        """
+        import pandas as pd
+        from blocksnet_agent.data_pipeline.imputation.building_matcher import match_services_to_buildings
+        from blocksnet_agent.data_pipeline.web.runner import TrackAConfig, run_web_enrichment
+
+        if not city or not city.strip():
+            raise ValueError("city is required for web enrichment")
+        session = session_for(session_id)
+        with lock(session):
+            if not re.fullmatch(r"enriched_services(?:_[a-zA-Z0-9]+)*", result_key) or result_key in session.state:
+                raise ValueError("choose a new enriched_services or enriched_services_<suffix> result_key")
+            source_frame = source_for(session, source_key)
+            building_areas: dict[str, tuple[float | None, str, bool]] | None = None
+            if buildings_key:
+                buildings_frame = source_for(session, buildings_key)
+                matched = match_services_to_buildings(source_frame, buildings_frame)
+                building_areas = {}
+                for _, mrow in matched.iterrows():
+                    sid = str(mrow["service_id"])
+                    area = None if pd.isna(mrow.get("effective_service_area")) else float(mrow["effective_service_area"])
+                    placement = str(mrow.get("placement_type") or "standalone")
+                    storeys = mrow.get("storeys_count")
+                    storeys_known = pd.notna(storeys) and float(storeys) > 0
+                    building_areas[sid] = (area, placement, storeys_known)
+
+            cache_dir = (session.output_dir or get_mcp_settings().output_dir) / ".mcp-cache"
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            cfg = TrackAConfig(
+                max_urls_per_service=max_urls_per_service,
+                use_ocr=use_ocr,
+                use_wikipedia=use_wikipedia,
+                offline_only=offline_only,
+            )
+            enriched_frame, web_report = run_web_enrichment(
+                source_frame,
+                city=city.strip(),
+                default_district=district.strip() or None,
+                profile=profile,
+                cache_path=cache_dir / "web_enrichment_cache.sqlite",
+                config=cfg,
+                building_areas=building_areas,
+            )
+            clean_frame = clean_service_frame(enriched_frame)
+
+            previous = session.state.get("_service_enrichment_reports", {}).get(source_key) or {}
+            verified_attributes = dict(previous.get("verified_attributes", {}))
+            field_provenance = {k: dict(v) for k, v in previous.get("field_provenance", {}).items()}
+            records = web_report.get("records", [])
+            accepted = [r for r in records if r.get("status") == "found"]
+            sanity_conflicts = [r for r in records if r.get("status") == "sanity_conflict"]
+            decisions: list[dict[str, Any]] = []
+            missing_cap: list[str] = []
+            for rec in records:
+                sid = str(rec["service_id"])
+                if rec.get("status") == "found" and rec.get("capacity") is not None:
+                    method = rec.get("method") or "source"
+                    if method == "source":
+                        verified_attributes.setdefault(sid, {})["capacity"] = int(rec["capacity"])
+                    field_provenance.setdefault(sid, {})["capacity"] = {
+                        "method": method,
+                        "metric": rec.get("metric"),
+                        "scope": rec.get("scope"),
+                        "value": int(rec["capacity"]),
+                        "source_url": (rec.get("candidate") or {}).get("source_url"),
+                    }
+                    decisions.append({"service_id": sid, "decision": "include", "reason": method})
+                else:
+                    decisions.append({"service_id": sid, "decision": "review", "reason": rec.get("status", "not_found")})
+                    missing_cap.append(sid)
+
+            audit_report: dict[str, Any] = {
+                "status": "ok",
+                "profile": profile,
+                "policy": "hybrid_median" if any(r.get("method") in ("formula_estimate", "allocation") for r in accepted) else "strict",
+                "ruleset": previous.get("ruleset", "generic"),
+                "city": city.strip(),
+                "district": district.strip(),
+                "records": records,
+                "accepted": accepted,
+                "rejected": sanity_conflicts,
+                "sanity_conflicts": sanity_conflicts,
+                "decisions": decisions,
+                "allocations": [r for r in accepted if r.get("method") == "allocation"],
+                "history": list(previous.get("history", [])),
+                "imputations": [],
+                "calibrations": [],
+                "missing_or_unverified_capacity": missing_cap,
+                "verified_attributes": verified_attributes,
+                "field_provenance": field_provenance,
+            }
+            session.state[result_key] = clean_frame
+            session.state.setdefault("_service_enrichment_reports", {})[result_key] = audit_report
+
+        return {
+            "status": "ok",
+            "session_id": session_id,
+            "result_key": result_key,
+            "features": len(clean_frame),
+            "total_processed": web_report["total_processed"],
+            "found_count": web_report["found_count"],
+            "sanity_conflict_count": web_report["sanity_conflict_count"],
+            "not_found_count": web_report["not_found_count"],
+            "coverage": web_report["coverage"],
+        }
+
+    @guarded
+    def impute_missing_service_capacity(
+        source_key: str = "enriched_services",
+        buildings_key: str = "buildings",
+        result_key: str = "imputed_services",
+        profile: str = "core",
+        policy: str = "hybrid_calibrated",
+        district_col: str = "district",
+        district_aggregates: dict[str, int] | None = None,
+        session_id: str = "default",
+    ) -> dict[str, Any]:
+        """Impute remaining missing service capacities via Track B ML + optional macro-calibration.
+
+        Writes a clean SERVICE_FIELDS GeoDataFrame to ``result_key`` and stores full
+        imputation quantiles, calibration factors, and provenance under ``_service_enrichment_reports``.
+        """
+        import geopandas as gpd
+        from blocksnet_agent.data_pipeline.imputation.pipeline import impute_missing_capacities
+
+        session = session_for(session_id)
+        with lock(session):
+            if not re.fullmatch(r"(?:imputed_services|enriched_services)(?:_[a-zA-Z0-9]+)*", result_key) or result_key in session.state:
+                raise ValueError("choose a new imputed_services or enriched_services_<suffix> result_key")
+            source_frame = source_for(session, source_key)
+            if buildings_key and not buildings_key.startswith("_") and buildings_key in session.state:
+                buildings_frame = session.state[buildings_key]
+            else:
+                buildings_frame = gpd.GeoDataFrame({"geometry": []}, geometry="geometry", crs=source_frame.crs)
+
+            parsed_aggregates: dict[tuple[str, str], int] | None = None
+            if district_aggregates:
+                parsed_aggregates = {}
+                default_dist = ""
+                if district_col in source_frame.columns:
+                    non_null_dists = [str(v) for v in source_frame[district_col].dropna().unique()]
+                    if len(non_null_dists) == 1:
+                        default_dist = non_null_dists[0]
+                for raw_key, total in district_aggregates.items():
+                    if "|" in raw_key:
+                        d, st = raw_key.split("|", 1)
+                        parsed_aggregates[(d.strip(), st.strip())] = int(total)
+                    elif ":" in raw_key:
+                        d, st = raw_key.split(":", 1)
+                        parsed_aggregates[(d.strip(), st.strip())] = int(total)
+                    else:
+                        parsed_aggregates[(default_dist, raw_key.strip())] = int(total)
+
+            imputed_frame, imp_report = impute_missing_capacities(
+                source_frame,
+                buildings_frame,
+                profile=profile,
+                policy=policy,
+                district_col=district_col,
+                district_aggregates=parsed_aggregates,
+            )
+            clean_frame = clean_service_frame(imputed_frame)
+
+            previous = session.state.get("_service_enrichment_reports", {}).get(source_key) or {}
+            verified_attributes = dict(previous.get("verified_attributes", {}))
+            field_provenance = {k: dict(v) for k, v in previous.get("field_provenance", {}).items()}
+            imputations = imp_report.get("imputations", [])
+            calibrations = imp_report.get("calibrations", [])
+            if policy != "strict":
+                for rec in imputations:
+                    sid = str(rec["service_id"])
+                    field_provenance.setdefault(sid, {})["capacity"] = {
+                        "method": rec.get("method", "ml_imputed"),
+                        "value": int(rec["final_value"]),
+                        "q10": rec.get("q10"),
+                        "q50": rec.get("q50"),
+                        "q90": rec.get("q90"),
+                        "tier": rec.get("tier"),
+                    }
+
+            missing_cap = [
+                str(r["service_id"])
+                for _, r in clean_frame.iterrows()
+                if r["capacity"] is None or (hasattr(r["capacity"], "__class__") and str(r["capacity"]) == "<NA>")
+            ]
+            decisions = list(previous.get("decisions", []))
+            if not decisions:
+                decisions = [
+                    {
+                        "service_id": str(r["service_id"]),
+                        "decision": "include" if str(r["service_id"]) not in missing_cap else "review",
+                        "reason": field_provenance.get(str(r["service_id"]), {}).get("capacity", {}).get("method", "source"),
+                    }
+                    for _, r in clean_frame.iterrows()
+                ]
+
+            audit_report: dict[str, Any] = {
+                "status": "ok",
+                "profile": profile,
+                "policy": policy,
+                "ruleset": previous.get("ruleset", "generic"),
+                "accepted": list(previous.get("accepted", [])),
+                "rejected": list(previous.get("rejected", [])),
+                "sanity_conflicts": list(previous.get("sanity_conflicts", [])),
+                "decisions": decisions,
+                "allocations": list(previous.get("allocations", [])),
+                "history": list(previous.get("history", [])),
+                "imputations": imputations,
+                "calibrations": calibrations,
+                "capacity_breakdown": imp_report.get("capacity_breakdown", {}),
+                "missing_or_unverified_capacity": missing_cap,
+                "verified_attributes": verified_attributes,
+                "field_provenance": field_provenance,
+            }
+            session.state[result_key] = clean_frame
+            session.state.setdefault("_service_enrichment_reports", {})[result_key] = audit_report
+
+        return {
+            "status": "ok",
+            "session_id": session_id,
+            "result_key": result_key,
+            "features": len(clean_frame),
+            "policy": policy,
+            "imputed_count": imp_report["imputed_count"],
+            "calibrations_count": len(calibrations),
+            "capacity_breakdown": imp_report.get("capacity_breakdown", {}),
+        }
 
     @guarded
     def export_service_enrichment(result_key: str = "enriched_services", session_id: str = "default") -> dict[str, Any]:
@@ -248,5 +509,6 @@ def register_service_enrichment_tools(mcp):
 
     for fn in (get_service_enrichment_contract, get_service_enrichment_tasks, fetch_service_document, import_service_document,
                get_service_document, apply_service_evidence, distribute_service_capacity,
-               select_eligible_services, get_service_enrichment_report, export_service_enrichment):
+               select_eligible_services, get_service_enrichment_report, export_service_enrichment,
+               run_service_web_enrichment, impute_missing_service_capacity):
         mcp.add_tool(fn)

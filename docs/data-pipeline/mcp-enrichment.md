@@ -16,8 +16,10 @@
 | `apply_service_evidence` | Проверка сведений об объектах и создание нового `enriched_services` |
 | `distribute_service_capacity` | Распределение общей цифры учреждения с учётом всех корпусов |
 | `select_eligible_services` | Выделение включённых объектов в отдельный `eligible_services` |
-| `get_service_enrichment_report` | Страницы принятых, отклонённых сведений, решений отбора, распределений и истории |
+| `get_service_enrichment_report` | Страницы принятых, отклонённых сведений, решений отбора, распределений, истории, `imputations`, `sanity_conflicts` и `calibrations` |
 | `export_service_enrichment` | ZIP с чистым `services.gpkg` и отдельным `audit.json` |
+| `run_service_web_enrichment` | Автоматический веб-поиск и извлечение мощностей (Track A) с геометрическим Sanity-Check и сохранением чистого `enriched_services` |
+| `impute_missing_service_capacity` | Восполнение оставшихся пропусков мощностей (Track B: ML-модели + опциональная макрокалибровка) в чистый `imputed_services` |
 
 Все инструменты, кроме получения контракта, работают в открытой сессии. Чужие документы и результаты сессии недоступны. Имена результатов не перезаписываются: для следующих версий использовать суффиксы, например `enriched_services_v2`.
 
@@ -126,6 +128,15 @@
 В сессии допускается до 50 документов; принятие выполняется пакетами до 100 записей. Полный текст читается по страницам. Получение источника не подтверждает его официальный статус.
 
 `export_service_enrichment` возвращает `artifact_id` для существующего `get_artifact_chunk`. ZIP содержит `services.gpkg` без технических полей и `audit.json` с документами, цитатами, контрольными суммами, отклонениями, решениями и историей. Чтобы сохранить также исключённые и требующие проверки объекты, экспортировать полный `enriched_services`, а не только `eligible_services`. Сессии остаются временными; ZIP обеспечивает отдельное сохранение результата.
+
+## Автоматическое восполнение (Track A + Track B)
+
+Помимо ручной передачи цитат через `apply_service_evidence`, сервер предоставляет два сессионных инструмента гибридного пайплайна без использования LLM:
+
+1. `run_service_web_enrichment(source_key="prepared_services", result_key="enriched_services", city=..., district=..., buildings_key=None, profile="core", ...)` — выполняет Track A (поиск, парсинг `/sveden/*` и PDF, опциональный CPU OCR, геометрический Sanity-Check по `buildings_key`), записывает чистый слой `SERVICE_FIELDS` в `result_key` и сохраняет полный аудит (`records`, `sanity_conflicts`, `field_provenance`, `verified_attributes`) в `_service_enrichment_reports`.
+2. `impute_missing_service_capacity(source_key="enriched_services", buildings_key="buildings", result_key="imputed_services", profile="core", policy="hybrid_calibrated", district_col="district", district_aggregates=None)` — восполняет оставшиеся пропуски мощностей через Track B (если `buildings_key` отсутствует в сессии, используется каскад L3/L4 без ошибок), сохраняет чистый `SERVICE_FIELDS` слой в `result_key` и аудит (`imputations`, `calibrations`, `capacity_breakdown`, `field_provenance`) в `_service_enrichment_reports`.
+
+Просмотреть результаты можно через `get_service_enrichment_report(result_key, section=...)` с секциями `imputations`, `sanity_conflicts`, `calibrations`, а выгрузить — через `export_service_enrichment(result_key)`.
 
 ## Границы готовности
 

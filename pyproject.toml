@@ -60,9 +60,26 @@ dev = [
     "nbconvert>=7.0.0",
 ]
 
+# Трек А: бесплатный open-source веб-поиск, парсинг HTML/PDF-таблиц и CPU OCR.
+enrichment-web = [
+    "beautifulsoup4>=4.12.0",
+    "lxml>=5.0.0",
+    "ddgs>=7.0.0",
+    "pdfplumber>=0.11.0",
+    "pypdfium2>=4.26.0",
+    "rapidocr-onnxruntime>=1.3.0",
+]
+
+# Трек Б: пространственно-архитектурное ML-восполнение и макро-калибровка.
+imputation-ml = [
+    "scikit-learn>=1.4.0",
+    "lightgbm>=4.3.0",
+    "scipy>=1.11.0",
+]
+
 # Полный набор: агент + тесты + ноутбуки. Для разработки.
 all = [
-    "blocksnet-mcp[agent,dev]",
+    "blocksnet-mcp[agent,dev,enrichment-web,imputation-ml]",
 ]
 
 [project.scripts]
@@ -85,6 +102,8 @@ packages = [
     "blocksnet_agent",
     "blocksnet_agent.tools",
     "blocksnet_agent.data_pipeline",
+    "blocksnet_agent.data_pipeline.web",
+    "blocksnet_agent.data_pipeline.imputation",
     "blocksnet_agent.vendor",
     "blocksnet_agent.vendor.road_congestion",
 ]

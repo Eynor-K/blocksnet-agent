@@ -123,6 +123,14 @@ def assemble_model(blocks, services, enrichment, matrix=None, coverage_confirmed
         capacities = {bid: 0 for bid in result.block_id}
         unknown = []
         estimated = []
+        breakdown = {
+            "source": 0,
+            "allocation": 0,
+            "estimate": 0,
+            "ml_imputed": 0,
+            "calibrated_imputed": 0,
+            "missing": 0,
+        }
         for row in rows.to_dict("records"):
             sid = row["service_id"]
             if sid not in assigned:
@@ -134,10 +142,19 @@ def assemble_model(blocks, services, enrichment, matrix=None, coverage_confirmed
             if missing(row["capacity"]) or "capacity" not in verified or not origin:
                 capacities[bid] = None
                 unknown.append(sid)
-            elif capacities[bid] is not None:
-                capacities[bid] += int(row["capacity"])
+                breakdown["missing"] += 1
+            else:
+                if capacities[bid] is not None:
+                    capacities[bid] += int(row["capacity"])
+                method = origin.get("method", "source")
+                if method in breakdown:
+                    breakdown[method] += 1
+                else:
+                    breakdown["estimate"] += 1
             if origin.get("method") != "source" and origin:
                 estimated.append(sid)
+        total_assigned = sum(breakdown.values())
+        breakdown["verified_share"] = round(breakdown["source"] / total_assigned, 4) if total_assigned else 0.0
         result[f"count_{kind}"] = pd.array([counts[bid] if complete else None for bid in result.block_id], dtype="Int64")
         if spec.capacity_unit:
             result[f"capacity_{kind}"] = pd.array([capacities[bid] if complete else None for bid in result.block_id], dtype="Int64")
@@ -154,9 +171,19 @@ def assemble_model(blocks, services, enrichment, matrix=None, coverage_confirmed
             reasons.append("population_incomplete")
         if not matrix_ready:
             reasons.append("accessibility_unavailable")
-        readiness[kind] = {"provision_ready": not reasons, "reasons": reasons,
-                           "unknown_capacity": unknown, "estimated_capacity": estimated,
-                           "unit": spec.capacity_unit, "counts_complete": complete}
+        strict_ready = not reasons
+        hybrid_ready = bool(complete and not unknown and spec.capacity_unit and population_ready and matrix_ready)
+        readiness[kind] = {
+            "provision_ready": strict_ready,
+            "provision_ready_strict": strict_ready,
+            "provision_ready_hybrid": hybrid_ready,
+            "reasons": reasons,
+            "unknown_capacity": unknown,
+            "estimated_capacity": estimated,
+            "capacity_breakdown": breakdown,
+            "unit": spec.capacity_unit,
+            "counts_complete": complete,
+        }
     deadlines = [date.fromisoformat(origin["observed_on"]) + timedelta(days=checked["max_age_days"])
                  for sid in included.service_id for field, origin in checked["field_provenance"].get(sid, {}).items()
                  if origin.get("observed_on") and field in checked["verified_attributes"].get(sid, {})]
@@ -207,7 +234,7 @@ def publish_model(root, blocks, services, report, matrix=None):
             matrix.to_pickle(data / "acc_mx.pickle")
         (staging / "audit.json").write_text(json.dumps(report, ensure_ascii=False, allow_nan=False), encoding="utf-8")
         metadata = {k: v for k, v in report.items() if k not in ("enrichment", "input_services", "input_services_crs", "assignments")}
-        metadata["files"] = {str(path.relative_to(staging)): sha256(path.read_bytes()).hexdigest()
+        metadata["files"] = {path.relative_to(staging).as_posix(): sha256(path.read_bytes()).hexdigest()
                              for path in staging.rglob("*") if path.is_file()}
         (staging / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, allow_nan=False), encoding="utf-8")
         staging.rename(target)
