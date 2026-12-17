@@ -31,6 +31,7 @@ services:
       - A2A_PORT=8080
       - DATA_DIR=/app/data
       - OUTPUT_DIR=/app/outputs
+      - SEARXNG_URL=${SEARXNG_URL:-http://searxng:8080}
       # a2a/06 — по умолчанию auth выключен (локальная dev-среда).
       - A2A_AUTH_ENABLED=${A2A_AUTH_ENABLED:-false}
     healthcheck:
@@ -59,6 +60,7 @@ services:
     environment:
       - DATA_DIR=/app/data
       - OUTPUT_DIR=/app/outputs
+      - SEARXNG_URL=${SEARXNG_URL:-http://searxng:8080}
       - MAX_SESSIONS=8
       - SESSION_TTL_SEC=1800
       # LLM-переменные НЕ передаём — MCP их не требует.
@@ -81,7 +83,7 @@ services:
     profiles: ["searxng"]
     restart: unless-stopped
     ports:
-      - "8888:8080"
+      - "127.0.0.1:8888:8080"
     volumes:
       - ./docker/searxng/settings.yml:/etc/searxng/settings.yml:ro
     environment:

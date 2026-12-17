@@ -430,7 +430,7 @@ class SearXNGProvider:
         self._last_call = time.monotonic()
 
     def is_available(self, timeout: float = 2.0) -> bool:
-        """Cheap health probe: True if the instance answers a JSON query with HTTP 200."""
+        """Require search JSON rather than any service answering on the same port."""
         try:
             resp = requests.get(
                 f"{self.base_url}/search",
@@ -440,8 +440,8 @@ class SearXNGProvider:
             )
             if resp.status_code != 200:
                 return False
-            resp.json()
-            return True
+            payload = resp.json()
+            return isinstance(payload, dict) and isinstance(payload.get("results"), list)
         except Exception:
             return False
 

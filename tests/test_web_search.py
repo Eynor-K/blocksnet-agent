@@ -362,6 +362,17 @@ def test_searxng_provider_search_retry_and_health():
         assert prov.is_available() is True
 
 
+@pytest.mark.parametrize("payload", [{"status": "ok"}, {"results": {}}, [], None])
+def test_searxng_rejects_unrelated_json_service(payload):
+    from blocksnet_agent.data_pipeline.web import search
+
+    response = MagicMock(status_code=200)
+    response.json.return_value = payload
+    with patch.object(search.requests, "get", return_value=response):
+        providers = search.build_default_providers("http://127.0.0.1:8888")
+    assert [p.name for p in providers] == ["ddgs_runet"]
+
+
 def test_build_default_providers_searxng_first_with_ddg_fallback(monkeypatch):
     from blocksnet_agent.data_pipeline.web import search as s
 
