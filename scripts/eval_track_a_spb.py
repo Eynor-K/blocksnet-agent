@@ -26,6 +26,7 @@ from blocksnet_agent.data_pipeline.web.registries import BusGovRegistry, Wikiped
 from blocksnet_agent.data_pipeline.web.runner import (
     TrackAConfig,
     apply_multi_campus_allocation,
+    campus_addresses,
     enrich_single_service,
     normalize_checkpoint_record,
     run_web_enrichment,
@@ -153,6 +154,7 @@ def _run_concurrent_enrichment(
 
     pending_rows: list[tuple[dict[str, Any], str, float | None, str, bool]] = []
     ordered_sids: list[str] = []
+    known_addresses = campus_addresses(blind.get("address", ()))
     for _, row in blind.iterrows():
         stype = str(row["service_type"])
         if stype not in registry or registry[stype].capacity_requirement == "none":
@@ -162,7 +164,9 @@ def _run_concurrent_enrichment(
         sid = str(row["service_id"])
         ordered_sids.append(sid)
         if sid in completed:
-            completed[sid] = normalize_checkpoint_record(completed[sid], row.get("address"))
+            completed[sid] = normalize_checkpoint_record(
+                completed[sid], row.get("address"), known_addresses, building_areas.get(sid),
+            )
             continue
         district = (
             str(row[district_col])
@@ -195,6 +199,7 @@ def _run_concurrent_enrichment(
         local_bus = BusGovRegistry(cache=local_cache, offline_only=config.offline_only) if config.use_bus_gov else None
         return enrich_single_service(
             row=row_dict,
+            known_addresses=known_addresses,
             city=city,
             district=district,
             search_client=local_search,

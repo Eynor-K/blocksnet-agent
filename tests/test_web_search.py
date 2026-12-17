@@ -362,6 +362,22 @@ def test_searxng_provider_search_retry_and_health():
         assert prov.is_available() is True
 
 
+@pytest.mark.parametrize("status,body,expected", [
+    (400, {"error": "No query"}, True),
+    (400, {"error": "Invalid request"}, False),
+    (403, {"error": "No query"}, False),
+])
+def test_searxng_probe_uses_empty_query(status, body, expected):
+    from blocksnet_agent.data_pipeline.web import search
+
+    response = MagicMock(status_code=status)
+    response.json.return_value = body
+    with patch.object(search.requests, "get", return_value=response) as get:
+        assert search.SearXNGProvider().is_available() is expected
+    get.assert_called_once()
+    assert get.call_args.kwargs["params"]["q"] == ""
+
+
 @pytest.mark.parametrize("payload", [{"status": "ok"}, {"results": {}}, [], None])
 def test_searxng_rejects_unrelated_json_service(payload):
     from blocksnet_agent.data_pipeline.web import search

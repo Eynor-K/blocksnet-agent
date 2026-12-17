@@ -1,7 +1,11 @@
 import json
+from unittest.mock import patch
+
+import pytest
 import geopandas as gpd
 import pandas as pd
 from shapely.geometry import Point
+from blocksnet_agent.data_pipeline.documents import register_text
 from blocksnet_agent.data_pipeline.web.runner import TrackAConfig, run_web_enrichment
 from scripts.eval_hybrid_spb import _load_track_a
 
@@ -122,9 +126,6 @@ def test_campus_sum(tmp_path):
 
 
 def test_college_address_evidence(tmp_path):
-    from unittest.mock import patch
-    from blocksnet_agent.data_pipeline.documents import register_text
-
     url = "https://college.example/sveden/common"
     street = "улица Ленина 17"
     name = "Самарский медицинский колледж"
@@ -174,3 +175,118 @@ def test_checkpoint_requires_full_house_number(tmp_path):
     path.write_text(json.dumps(rec) + "\n")
     assert _load_track_a(path, {"u": "улИца Ленина 17"})["u"]["capacity"] == 40000
     assert _load_track_a(path, {"u": "улица Ленина 1"})["u"]["capacity"] is None
+
+
+_NAME = "Казанский федеральный университет"
+_URL = "https://example.org/info"
+
+
+def _campuses():
+    return gpd.GeoDataFrame(
+        [
+            dict(
+                service_id=sid,
+                service_type="university",
+                name=_NAME,
+                address=f"улица Ленина {sid}",
+                website=_URL,
+            )
+            for sid in ("1", "2")
+        ],
+        geometry=[Point(0, 0), Point(0, 1)],
+        crs=4326,
+    )
+
+
+def _enrich(tmp_path, layer, text, areas, checkpoint=None):
+    doc = register_text(_URL, text, "fetched", "text/html")
+    with patch(
+        "blocksnet_agent.data_pipeline.web.runner.fetch_rich_document", return_value=doc
+    ):
+        return run_web_enrichment(
+            layer,
+            "Казань",
+            cache_path=tmp_path / "cache.sqlite",
+            providers=[],
+            config=TrackAConfig(
+                offline_only=True,
+                use_wikipedia=False,
+                use_bus_gov=False,
+                checkpoint_path=checkpoint,
+            ),
+            building_areas=areas,
+        )
+
+
+@pytest.mark.parametrize("areas", [{"1": 150000, "2": 250000}, None])
+@pytest.mark.parametrize(
+    "addresses",
+    [
+        "Корпус 1, улица Ленина 1. Корпус 2, улица Ленина 2.",
+        "улица Ленина 1, улица Ленина 2.",
+    ],
+)
+def test_shared_excerpt_naming_both_campuses(tmp_path, areas, addresses):
+    text = f"{_NAME}, Казань. {addresses}\nСтуденты | 40 000"
+    cp = tmp_path / "checkpoint.jsonl"
+    out, _ = _enrich(tmp_path, _campuses(), text, areas, cp)
+    replay, _ = _enrich(tmp_path, _campuses(), text, areas, cp)
+    assert replay.capacity.equals(out.capacity)
+    if areas:
+        assert list(out.capacity) == [15000, 25000]
+    else:
+        assert out.capacity.isna().all()
+
+
+def test_checkpoint_relaxed_sanity_is_not_object_evidence(tmp_path):
+    text = f"{_NAME}, Казань. улица Ленина 1.\nСтуденты | 40 000"
+    rec = dict(
+        service_type="university",
+        service_id="1",
+        metric="actual_headcount",
+        status="found",
+        capacity=40000,
+        scope="object",
+        method="source",
+        capacity_unit="people",
+        candidate=dict(
+            value=40000, excerpt=text, metric="actual_headcount", scope="object"
+        ),
+        sanity=dict(ok=True, reason="ok_organization_level"),
+    )
+    cp = tmp_path / "old.jsonl"
+    cp.write_text(json.dumps(rec) + "\n")
+    layer = _campuses().iloc[:1]
+    fresh, _ = _enrich(tmp_path, layer, text, {"1": 500})
+    replay, _ = _enrich(tmp_path, layer, text, {"1": 500}, cp)
+    assert fresh.capacity.isna().all()
+    assert replay.capacity.isna().all()
+
+    assert (
+        _load_track_a(cp, {"1": "улица Ленина 1"})["1"]["status"] == "sanity_conflict"
+    )
+    corrected, _ = _enrich(tmp_path, layer, text, {"1": 150000}, cp)
+    assert corrected.iloc[0].capacity == 40000
+
+
+def test_legacy_address_list_in_hybrid_checkpoint(tmp_path):
+    cp = tmp_path / "old.jsonl"
+    excerpt = "улица Ленина 1 и улица Ленина 2. Студенты | 40 000"
+    rec = dict(
+        service_type="university",
+        service_id="1",
+        metric="actual_headcount",
+        status="found",
+        capacity=40000,
+        scope="object",
+        address_confirmed=True,
+        candidate=dict(
+            value=40000, excerpt=excerpt, metric="actual_headcount", scope="object"
+        ),
+    )
+    cp.write_text(json.dumps(rec) + "\n")
+    addresses = {"1": "улица Ленина 1", "2": "улица Ленина 2"}
+    record = _load_track_a(cp, addresses)["1"]
+    assert record["status"] == "organization_only"
+    assert record["capacity"] is None
+    assert not record["address_confirmed"]

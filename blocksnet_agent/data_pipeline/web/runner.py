@@ -6,7 +6,7 @@ from datetime import date
 from math import isfinite
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 from urllib.parse import urlsplit
 
 import geopandas as gpd
@@ -18,7 +18,7 @@ from ..sanity import check_capacity_sanity
 from ..schemas import missing
 from .cache import WebCache
 from .entity_normalizer import normalize_entity
-from .extractors import ExtractedCandidate, extract_candidates_from_document
+from .extractors import ExtractedCandidate, confirms_one_campus, extract_candidates_from_document
 from .parsers import build_sveden_probe_urls, fetch_rich_document, select_pdf_links
 from .registries import BusGovRegistry, WikipediaRuRegistry
 from .search import CachedSearchClient, DuckDuckGoProvider, SearchProvider
@@ -71,6 +71,11 @@ def _rank_hits(hits: list[Any], entity: Any) -> list[Any]:
         return hits
 
 
+def campus_addresses(addresses: Iterable[Any]) -> frozenset[str]:
+    """Collect normalized addresses once, ignoring absent and empty entries."""
+    return frozenset(normal(addr) for addr in addresses if not missing(addr)) - {""}
+
+
 def enrich_single_service(
     row: dict[str, Any],
     city: str,
@@ -84,6 +89,7 @@ def enrich_single_service(
     as_of: date | None = None,
     wiki_registry: WikipediaRuRegistry | None = None,
     storeys_known: bool = True,
+    known_addresses: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     """Run Track A lookup + extraction + physical Sanity-Check for one service."""
     cfg = config or TrackAConfig()
@@ -153,6 +159,9 @@ def enrich_single_service(
     def _has_source() -> bool:
         return any(c.metric in ("design_capacity", "capacity") and c.method == "source" for c in extracted)
 
+    def _extract(doc: dict[str, Any]) -> list[ExtractedCandidate]:
+        return extract_candidates_from_document(doc, entity, as_of=as_of, known_addresses=known_addresses)
+
     def _process_urls(urls_to_try: list[str]) -> None:
         for url in urls_to_try:
             if url in fetched_urls:
@@ -171,7 +180,7 @@ def enrich_single_service(
                 result["errors"].append(f"{url}: {exc}")
                 continue
 
-            cands = extract_candidates_from_document(doc, entity, as_of=as_of)
+            cands = _extract(doc)
             extracted.extend(cands)
 
             # If landing page had no direct design_capacity, follow up to N high-value same-domain links (/sveden/*).
@@ -194,7 +203,7 @@ def enrich_single_service(
                             use_ocr=cfg.use_ocr,
                             probe_sveden=False,
                         )
-                        extracted.extend(extract_candidates_from_document(sub_doc, entity, as_of=as_of))
+                        extracted.extend(_extract(sub_doc))
                         pdf_pool.extend(select_pdf_links(list(sub_doc.get("discovered_links") or []), limit=3))
                     except Exception as exc:
                         result["errors"].append(f"{sub_url}: {exc}")
@@ -217,7 +226,7 @@ def enrich_single_service(
                                 use_ocr=cfg.use_ocr,
                                 probe_sveden=False,
                             )
-                            extracted.extend(extract_candidates_from_document(pdf_doc, entity, as_of=as_of))
+                            extracted.extend(_extract(pdf_doc))
                         except Exception as exc:
                             result["errors"].append(f"{pdf_url}: {exc}")
 
@@ -295,7 +304,12 @@ def enrich_single_service(
     return result
 
 
-def normalize_checkpoint_record(rec: dict[str, Any], address: str | None = None) -> dict[str, Any]:
+def normalize_checkpoint_record(
+    rec: dict[str, Any],
+    address: str | None = None,
+    known_addresses: frozenset[str] = frozenset(),
+    area_entry: Any = None,
+) -> dict[str, Any]:
     """Older runs marked unverified university totals as object-level counts."""
     if rec.get("service_type") not in ("university", "college") or rec.get("status") != "found":
         return rec
@@ -304,13 +318,27 @@ def normalize_checkpoint_record(rec: dict[str, Any], address: str | None = None)
     candidate = rec.get("candidate") or {}
     if (rec.get("metric") or candidate.get("metric")) != "actual_headcount":
         return rec
-    if not missing(address) and normal(address):
-        if f" {normal(address)} " in f" {normal(candidate.get('excerpt') or '')} ":
-            return {**rec, "scope": "object", "address_confirmed": True}
-    elif rec.get("address_confirmed") and rec.get("scope") == "object":
-        return rec
+    if not missing(address) and confirms_one_campus(candidate.get("excerpt") or "", address, known_addresses):
+        area, placement, storeys_known = _unpack_area_entry(area_entry)
+        checked = {**rec, "scope": "object", "address_confirmed": True}
+        if not missing(area) and isfinite(float(area)) and float(area) > 0:
+            sanity = check_capacity_sanity(
+                rec["service_type"], rec["capacity"], effective_area_m2=float(area),
+                placement_type=placement, storeys_known=storeys_known,
+            )
+            checked["sanity"] = sanity.to_dict()
+            if not sanity.ok:
+                checked.update(status="sanity_conflict", capacity=None, capacity_unit=None)
+        elif (rec.get("sanity") or {}).get("reason") == "ok_organization_level":
+            # The old run accepted an impossible area ratio only for the institution.
+            checked.update(
+                status="sanity_conflict", capacity=None, capacity_unit=None,
+                sanity={"ok": False, "reason": "requires_object_area_check"},
+            )
+        return checked
     return {
         **rec,
+        "address_confirmed": False,
         "status": "organization_only",
         "capacity": None,
         "capacity_unit": None,
@@ -362,6 +390,9 @@ def run_web_enrichment(
     if "capacity_unit" not in out.columns:
         out["capacity_unit"] = pd.Series([pd.NA] * len(out), dtype="string")
 
+    known_addresses = campus_addresses(
+        out.loc[out["service_type"].isin(("university", "college")), "address"]
+    ) if "address" in out else frozenset()
     records: list[dict[str, Any]] = []
     for idx, row in out.iterrows():
         stype = str(row["service_type"])
@@ -385,7 +416,7 @@ def run_web_enrichment(
             area_m2, placement = area_entry, "standalone"
 
         if sid in completed:
-            rec = normalize_checkpoint_record(completed[sid], row.get("address"))
+            rec = normalize_checkpoint_record(completed[sid], row.get("address"), known_addresses, area_entry)
         else:
             rec = enrich_single_service(
                 row=row.to_dict(),
@@ -399,6 +430,7 @@ def run_web_enrichment(
                 placement_type=placement,
                 as_of=as_of,
                 wiki_registry=wiki_reg,
+                known_addresses=known_addresses,
                 storeys_known=storeys_known,
             )
             if cfg.checkpoint_path:
@@ -492,7 +524,7 @@ def apply_multi_campus_allocation(
         for rec, _ in eligible:
             sid = str(rec["service_id"])
             area_m2, _, _ = _unpack_area_entry((building_areas or {}).get(sid, (None, "standalone")))
-            valid_area = area_m2 is not None and isfinite(float(area_m2)) and float(area_m2) > 0
+            valid_area = not missing(area_m2) and isfinite(float(area_m2)) and float(area_m2) > 0
             if not valid_area and stype in ("university", "college"):
                 break
             weight = float(area_m2) if valid_area else 1.0

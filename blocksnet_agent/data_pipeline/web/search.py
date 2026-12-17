@@ -430,14 +430,19 @@ class SearXNGProvider:
         self._last_call = time.monotonic()
 
     def is_available(self, timeout: float = 2.0) -> bool:
-        """Require search JSON rather than any service answering on the same port."""
+        """Probe JSON support without waiting for upstream engines to search.
+
+        SearXNG checks output permissions before rejecting the empty query.
+        """
         try:
             resp = requests.get(
                 f"{self.base_url}/search",
-                params={"q": "test", "format": "json", "language": self.language},
+                params={"q": "", "format": "json", "language": self.language},
                 timeout=timeout,
                 headers={"User-Agent": "BlocksNetEnricher/0.2"},
             )
+            if resp.status_code == 400:
+                return resp.json() == {"error": "No query"}
             if resp.status_code != 200:
                 return False
             payload = resp.json()

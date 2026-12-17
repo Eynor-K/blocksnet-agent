@@ -690,10 +690,27 @@ def _same_sentence_clause(page_text: str, start: int, end: int, radius: int = 35
     return prefix + page_text[start:end] + suffix
 
 
+_CAMPUS_NUMBER = re.compile(r"\b(?:корпус|площадка|здание)\s*(?:№\s*)?(\d+)\b", re.I)
+
+
+def confirms_one_campus(
+    excerpt: str, address: str | None, known_addresses: frozenset[str] = frozenset(),
+) -> bool:
+    """An address list beside one headcount cannot identify an individual campus."""
+    target = normal(address) if address else ""
+    text = f" {normal(excerpt)} "
+    if not target or f" {target} " not in text:
+        return False
+    if len(set(_CAMPUS_NUMBER.findall(excerpt))) > 1:
+        return False
+    return not any(other != target and f" {other} " in text for other in known_addresses)
+
+
 def extract_candidates_from_document(
     document: dict[str, Any],
     entity: NormalizedEntity,
     as_of: date | None = None,
+    known_addresses: frozenset[str] = frozenset(),
 ) -> list[ExtractedCandidate]:
     """Deterministically extract ranked capacity evidence candidates from a fetched document."""
     text = document.get("text") or ""
@@ -729,11 +746,11 @@ def extract_candidates_from_document(
                     continue
                 value = int(re.sub(r"[\s\u00a0]+", "", raw_num))
                 # Determine whether excerpt specifically identifies this physical address.
-                if addr_norm and f" {addr_norm} " in f" {normal(excerpt)} ":
+                if entity.service_type in ("university", "college") and metric == "actual_headcount":
+                    scope = "object" if confirms_one_campus(excerpt, entity.address, known_addresses) else "organization"
+                elif addr_norm and f" {addr_norm} " in f" {normal(excerpt)} ":
                     scope = "object"
-                elif multi_campus or (
-                    entity.service_type in ("university", "college") and metric == "actual_headcount"
-                ):
+                elif multi_campus:
                     scope = "organization"
                 else:
                     scope = "object"
