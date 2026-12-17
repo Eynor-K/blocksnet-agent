@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 import geopandas as gpd
 import pandas as pd
 
-from ..enrichment import allocate_total
+from ..enrichment import allocate_total, normal
 from ..registry import service_registry
 from ..sanity import check_capacity_sanity
 from ..schemas import missing
@@ -295,7 +295,7 @@ def enrich_single_service(
     return result
 
 
-def normalize_checkpoint_record(rec: dict[str, Any]) -> dict[str, Any]:
+def normalize_checkpoint_record(rec: dict[str, Any], address: str | None = None) -> dict[str, Any]:
     """Older runs marked unverified university totals as object-level counts."""
     if rec.get("service_type") not in ("university", "college") or rec.get("status") != "found":
         return rec
@@ -304,7 +304,10 @@ def normalize_checkpoint_record(rec: dict[str, Any]) -> dict[str, Any]:
     candidate = rec.get("candidate") or {}
     if (rec.get("metric") or candidate.get("metric")) != "actual_headcount":
         return rec
-    if rec.get("address_confirmed") and rec.get("scope") == "object":
+    if not missing(address) and normal(address):
+        if f" {normal(address)} " in f" {normal(candidate.get('excerpt') or '')} ":
+            return {**rec, "scope": "object", "address_confirmed": True}
+    elif rec.get("address_confirmed") and rec.get("scope") == "object":
         return rec
     return {
         **rec,
@@ -350,7 +353,7 @@ def run_web_enrichment(
     if cfg.checkpoint_path and cfg.checkpoint_path.exists():
         for line in cfg.checkpoint_path.read_text(encoding="utf-8").splitlines():
             if line.strip():
-                rec = normalize_checkpoint_record(json.loads(line))
+                rec = json.loads(line)
                 completed[rec["service_id"]] = rec
 
     out = layer.copy()
@@ -382,7 +385,7 @@ def run_web_enrichment(
             area_m2, placement = area_entry, "standalone"
 
         if sid in completed:
-            rec = completed[sid]
+            rec = normalize_checkpoint_record(completed[sid], row.get("address"))
         else:
             rec = enrich_single_service(
                 row=row.to_dict(),
@@ -416,6 +419,7 @@ def run_web_enrichment(
     report = {
         "total_processed": len(records),
         "found_count": len(found),
+        "organization_only_count": sum(r["status"] == "organization_only" for r in records),
         "sanity_conflict_count": len(conflicts),
         "not_found_count": len(not_found),
         "coverage": round(len(found) / len(records), 4) if records else 0.0,

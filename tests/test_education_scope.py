@@ -165,3 +165,12 @@ def test_college_address_evidence(tmp_path):
             assert out.iloc[0].capacity == 750
         else:
             assert pd.isna(out.iloc[0].capacity)
+
+
+def test_checkpoint_requires_full_house_number(tmp_path):
+    path = tmp_path / "address.jsonl"
+    rec = legacy()
+    rec["candidate"]["excerpt"] = "улица Ленина 17. Студенты | 40 000"
+    path.write_text(json.dumps(rec) + "\n")
+    assert _load_track_a(path, {"u": "улИца Ленина 17"})["u"]["capacity"] == 40000
+    assert _load_track_a(path, {"u": "улица Ленина 1"})["u"]["capacity"] is None

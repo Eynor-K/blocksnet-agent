@@ -25,11 +25,12 @@ from blocksnet_agent.data_pipeline.imputation.pipeline import impute_missing_cap
 DEFAULT_TYPES = ["school", "kindergarten", "polyclinic", "hospital", "college", "university"]
 
 
-def _load_track_a(checkpoint: Path) -> dict[str, dict[str, Any]]:
+def _load_track_a(checkpoint: Path, addresses: dict | None = None) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for line in checkpoint.read_text(encoding="utf-8").splitlines():
         if line.strip():
-            rec = normalize_checkpoint_record(json.loads(line))
+            rec = json.loads(line)
+            rec = normalize_checkpoint_record(rec, (addresses or {}).get(rec["service_id"]))
             out[rec["service_id"]] = rec
     return out
 
@@ -82,7 +83,8 @@ def run_hybrid(args: argparse.Namespace) -> dict[str, Any]:
     subset = gt[gt["service_type"].isin(args.types) & gt["capacity"].notna() & gt["anomaly_flag"].isna()].copy()
     subset["capacity"] = subset["capacity"].astype(float)
     subset = subset.reset_index(drop=True)
-    track_a = _load_track_a(args.output_dir / args.checkpoint_name)
+    addresses = dict(zip(subset["service_id"], subset["address"])) if "address" in subset else {}
+    track_a = _load_track_a(args.output_dir / args.checkpoint_name, addresses)
 
     rows: list[dict[str, Any]] = []
     for mo in sorted(subset["mo_name"].unique()):

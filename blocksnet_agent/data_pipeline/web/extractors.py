@@ -729,7 +729,7 @@ def extract_candidates_from_document(
                     continue
                 value = int(re.sub(r"[\s\u00a0]+", "", raw_num))
                 # Determine whether excerpt specifically identifies this physical address.
-                if addr_norm and addr_norm in normal(excerpt):
+                if addr_norm and f" {addr_norm} " in f" {normal(excerpt)} ":
                     scope = "object"
                 elif multi_campus or (
                     entity.service_type in ("university", "college") and metric == "actual_headcount"

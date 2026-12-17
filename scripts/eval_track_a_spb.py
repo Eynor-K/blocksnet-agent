@@ -148,7 +148,7 @@ def _run_concurrent_enrichment(
     if config.checkpoint_path and config.checkpoint_path.exists():
         for line in config.checkpoint_path.read_text(encoding="utf-8").splitlines():
             if line.strip():
-                rec = normalize_checkpoint_record(json.loads(line))
+                rec = json.loads(line)
                 completed[rec["service_id"]] = rec
 
     pending_rows: list[tuple[dict[str, Any], str, float | None, str, bool]] = []
@@ -162,6 +162,7 @@ def _run_concurrent_enrichment(
         sid = str(row["service_id"])
         ordered_sids.append(sid)
         if sid in completed:
+            completed[sid] = normalize_checkpoint_record(completed[sid], row.get("address"))
             continue
         district = (
             str(row[district_col])
