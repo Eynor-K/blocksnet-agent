@@ -515,6 +515,10 @@ def apply_multi_campus_allocation(
 
         if len(eligible) < 2:
             continue
+        # A partial group cannot safely absorb the institution's entire headcount.
+        # Keep verified campus values and let Track B fill unresolved objects.
+        if stype in ("university", "college") and len(eligible) != len(grp):
+            continue
         totals = {val for _, val in eligible}
         if len(totals) != 1:
             continue

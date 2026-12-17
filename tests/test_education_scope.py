@@ -290,3 +290,22 @@ def test_legacy_address_list_in_hybrid_checkpoint(tmp_path):
     assert record["status"] == "organization_only"
     assert record["capacity"] is None
     assert not record["address_confirmed"]
+
+
+def test_partial_group_does_not_receive_the_whole_institution_total():
+    from blocksnet_agent.data_pipeline.web.runner import apply_multi_campus_allocation
+
+    records = [
+        dict(legacy(), service_id="a", address_confirmed=True, capacity=10000),
+        dict(legacy(), service_id="b", status="organization_only", scope="organization", capacity=None),
+        dict(legacy(), service_id="c", status="organization_only", scope="organization", capacity=None),
+    ]
+    layer = gpd.GeoDataFrame(
+        {"service_id": ["a", "b", "c"], "capacity": [10000, None, None]},
+        geometry=[Point(0, i) for i in range(3)],
+        crs=4326,
+    )
+    areas = {"a": 100000, "b": 150000, "c": 250000}
+    assert apply_multi_campus_allocation(layer, records, areas) == 0
+    assert layer.capacity.iloc[0] == 10000
+    assert layer.capacity.iloc[1:].isna().all()
