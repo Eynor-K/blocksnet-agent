@@ -1,4 +1,6 @@
 import json
+from pathlib import Path
+from runpy import run_path
 from unittest.mock import patch
 
 import pytest
@@ -7,7 +9,9 @@ import pandas as pd
 from shapely.geometry import Point
 from blocksnet_agent.data_pipeline.documents import register_text
 from blocksnet_agent.data_pipeline.web.runner import TrackAConfig, run_web_enrichment
-from scripts.eval_hybrid_spb import _load_track_a
+
+# The benchmark CLI is outside the installed packages.
+_load_track_a = run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "eval_hybrid_spb.py"))["_load_track_a"]
 
 
 def legacy():
