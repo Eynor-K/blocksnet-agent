@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from math import isfinite
 import json
 from pathlib import Path
 from typing import Any
@@ -253,6 +254,17 @@ def enrich_single_service(
     if est_val is None:
         return result
 
+    if stype in ("university", "college") and chosen.metric == "actual_headcount":
+        if chosen.scope == "organization":
+            result.update(
+                status="organization_only",
+                scope=chosen.scope,
+                metric=chosen.metric,
+                candidate=chosen.to_dict(),
+            )
+            return result
+        result["address_confirmed"] = True
+
     sanity = check_capacity_sanity(
         stype,
         est_val,
@@ -261,7 +273,7 @@ def enrich_single_service(
         storeys_known=storeys_known,
         organization_level=(
             stype in ("university", "college")
-            and (chosen.metric == "actual_headcount" or chosen.scope == "organization")
+            and chosen.scope == "organization"
         ),
     )
     result["sanity"] = sanity.to_dict()
@@ -281,6 +293,27 @@ def enrich_single_service(
     result["metric"] = chosen.metric
     result["scope"] = chosen.scope
     return result
+
+
+def normalize_checkpoint_record(rec: dict[str, Any]) -> dict[str, Any]:
+    """Older runs marked unverified university totals as object-level counts."""
+    if rec.get("service_type") not in ("university", "college") or rec.get("status") != "found":
+        return rec
+    if rec.get("method") == "allocation" and rec.get("allocated_from_total"):
+        return rec
+    candidate = rec.get("candidate") or {}
+    if (rec.get("metric") or candidate.get("metric")) != "actual_headcount":
+        return rec
+    if rec.get("address_confirmed") and rec.get("scope") == "object":
+        return rec
+    return {
+        **rec,
+        "status": "organization_only",
+        "capacity": None,
+        "capacity_unit": None,
+        "scope": "organization",
+        "candidate": {**candidate, "scope": "organization", "value": candidate.get("value") or rec.get("capacity")},
+    }
 
 
 def run_web_enrichment(
@@ -317,7 +350,7 @@ def run_web_enrichment(
     if cfg.checkpoint_path and cfg.checkpoint_path.exists():
         for line in cfg.checkpoint_path.read_text(encoding="utf-8").splitlines():
             if line.strip():
-                rec = json.loads(line)
+                rec = normalize_checkpoint_record(json.loads(line))
                 completed[rec["service_id"]] = rec
 
     out = layer.copy()
@@ -433,10 +466,12 @@ def apply_multi_campus_allocation(
             raw_val = rec.get("capacity") if rec.get("capacity") is not None else cand.get("value")
             if raw_val is None or int(raw_val) <= 0:
                 continue
+            if rec.get("method") == "allocation" or rec.get("address_confirmed"):
+                continue
             is_org_total = rec.get("scope") == "organization" or bool(cand.get("multi_campus_detected"))
             if not is_org_total:
                 continue
-            if rec.get("status") == "found" or (
+            if rec.get("status") in ("found", "organization_only") or (
                 rec.get("status") == "sanity_conflict"
                 and (rec.get("sanity") or {}).get("reason") == "area_per_unit_too_small"
             ):
@@ -453,9 +488,14 @@ def apply_multi_campus_allocation(
         for rec, _ in eligible:
             sid = str(rec["service_id"])
             area_m2, _, _ = _unpack_area_entry((building_areas or {}).get(sid, (None, "standalone")))
-            weight = float(area_m2) if area_m2 is not None and float(area_m2) > 0 else 1.0
+            valid_area = area_m2 is not None and isfinite(float(area_m2)) and float(area_m2) > 0
+            if not valid_area and stype in ("university", "college"):
+                break
+            weight = float(area_m2) if valid_area else 1.0
             members.append({"campus_id": sid, "weight": weight})
 
+        if len(members) != len(eligible):
+            continue
         allocated = allocate_total(shared_total, members)
         spec = reg.get(stype)
         for rec, _ in eligible:

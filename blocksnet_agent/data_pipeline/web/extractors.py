@@ -731,7 +731,9 @@ def extract_candidates_from_document(
                 # Determine whether excerpt specifically identifies this physical address.
                 if addr_norm and addr_norm in normal(excerpt):
                     scope = "object"
-                elif multi_campus:
+                elif multi_campus or (
+                    entity.service_type in ("university", "college") and metric == "actual_headcount"
+                ):
                     scope = "organization"
                 else:
                     scope = "object"

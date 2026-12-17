@@ -19,6 +19,7 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 
+from blocksnet_agent.data_pipeline.web.runner import normalize_checkpoint_record
 from blocksnet_agent.data_pipeline.imputation.pipeline import impute_missing_capacities
 
 DEFAULT_TYPES = ["school", "kindergarten", "polyclinic", "hospital", "college", "university"]
@@ -28,7 +29,7 @@ def _load_track_a(checkpoint: Path) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for line in checkpoint.read_text(encoding="utf-8").splitlines():
         if line.strip():
-            rec = json.loads(line)
+            rec = normalize_checkpoint_record(json.loads(line))
             out[rec["service_id"]] = rec
     return out
 

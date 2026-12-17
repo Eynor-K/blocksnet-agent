@@ -218,7 +218,10 @@ def test_runner_pdf_fallback_wikipedia_and_storeys_tuple(tmp_path):
     recs = {r["service_id"]: r for r in report["records"]}
     assert recs["k1"]["status"] == "found" and recs["k1"]["capacity"] == 538
     assert pdf in recs["k1"]["urls_tried"]
-    assert recs["u1"]["status"] == "found" and recs["u1"]["capacity"] == 40000
+    assert recs["u1"]["status"] == "organization_only"
+    assert recs["u1"]["candidate"]["value"] == 40000
+    assert recs["u1"]["capacity"] is None
+    assert enriched.loc[enriched.service_id == "u1", "capacity"].isna().all()
 
 
 def test_runner_v3_teachers_address_fallback_and_multi_campus_allocation(tmp_path):

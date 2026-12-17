@@ -27,6 +27,7 @@ from blocksnet_agent.data_pipeline.web.runner import (
     TrackAConfig,
     apply_multi_campus_allocation,
     enrich_single_service,
+    normalize_checkpoint_record,
     run_web_enrichment,
 )
 from blocksnet_agent.data_pipeline.web import search as _search
@@ -147,7 +148,7 @@ def _run_concurrent_enrichment(
     if config.checkpoint_path and config.checkpoint_path.exists():
         for line in config.checkpoint_path.read_text(encoding="utf-8").splitlines():
             if line.strip():
-                rec = json.loads(line)
+                rec = normalize_checkpoint_record(json.loads(line))
                 completed[rec["service_id"]] = rec
 
     pending_rows: list[tuple[dict[str, Any], str, float | None, str, bool]] = []
